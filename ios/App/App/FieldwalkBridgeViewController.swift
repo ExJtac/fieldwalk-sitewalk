@@ -1,4 +1,5 @@
 import UIKit
+import WebKit
 import Capacitor
 
 class FieldwalkBridgeViewController: CAPBridgeViewController {
@@ -78,7 +79,7 @@ class FieldwalkBridgeViewController: CAPBridgeViewController {
             let args = ProcessInfo.processInfo.arguments
             let inviteIndex = args.firstIndex(of: "--fieldwalk-cloud-invite")
             let invite = inviteIndex.flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } ?? ""
-            self.webView?.callAsyncJavaScript(script, arguments: ["cloudInvite": invite], in: nil, contentWorld: .page) { [weak self] response in
+            self.webView?.callAsyncJavaScript(script, arguments: ["cloudInvite": invite], in: nil, in: .page) { [weak self] response in
                 switch response {
                 case .success(let value): self?.writeAcceptanceResult(value as? [String: Any] ?? ["passed": false, "error": "No result returned"])
                 case .failure(let error): self?.writeAcceptanceResult(["passed": false, "error": error.localizedDescription])

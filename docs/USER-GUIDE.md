@@ -1,0 +1,45 @@
+# Using Fieldwalk
+
+Open https://cas-tx.com/Sitewalk/ on a desktop, phone or tablet. This is a release candidate: use sample information until the physical-device acceptance checklist is complete. The Riverside project and drawing are demonstration content, not construction documents.
+
+## Start a walk
+
+Open the project selector in the left menu, enter a project name and site location, and choose Create project. Use New site walk for each visit. Edit changes the project/site information and walk title. Finish walk marks a visit complete; Reopen walk allows follow-up work. Each walk has its own notes, drawings, media, findings and checklists.
+
+## Capture evidence
+
+Photo opens a live camera or upload choice in the browser and the device camera in a native app. Video records in the browser; native apps use the device video picker/camera. Audio records a voice note, with pause/resume and Stop recording controls. Keep the app in the foreground. Backgrounding stops the recording and attempts to save captured content; this is not a background recorder.
+
+In Media, review playback, add captions and download/share originals. A caption can hold room, floor, equipment tag or other context. Files are retained separately from drawings and notes. Supported uploads are JPG/PNG/WebP photographs; MP4/MOV/WebM/Ogg video; M4A/MP3/WAV/Ogg/WebM audio. Drawing files are limited to 150 MB and individual media to 300 MB. Recordings stop at approximately 250 MB. Smaller clips are easier to review and back up.
+
+## Drawings and handwritten notes
+
+Upload a multi-page PDF, JPG, PNG or WebP under Drawings. Choose a sheet/page. Use the pen, highlight, rectangle, arrow or text tool; choose an ink color and use Undo to remove the last mark. Markup is kept separately from the original. Choose Scroll to move around the drawing, and Zoom for detail. Save image exports the currently marked-up sheet as PNG.
+
+Use Pin observation to attach a finding to the point you select on a drawing. Record its title, priority, location, trade, due date and description. Update status under Findings. Attach existing media in the finding form when useful.
+
+Add note creates a notebook page with typed text and a handwriting area. A mouse, finger or compatible stylus can draw. Notes and ink save after edits. The visible save indicator reports failures; keep the page open and export a backup if saving fails.
+
+## Checklists and reports
+
+Choose a general, MEP or punch inspection checklist, or enter a custom one. Mark each entry pending, pass, fail or not applicable and add an explanation where needed.
+
+Report provides a printable summary and a downloadable PDF. The PDF includes notes, sketches, findings, checklists, marked-up drawing pages, supported photo previews and a media register. Audio/video originals remain playable in Media and are included in the complete backup. A PDF report is not a full data backup.
+
+## Offline work and recovery
+
+Open the web app online before going into the field. Its offline cache installs in the background. Install/Add to Home Screen provides a standalone window on supported browsers. Native apps bundle the interface. Device storage remains available without a remote account.
+
+Export downloads a complete JSON backup containing every project and original file. Keep it in a separate location. Under Help & device storage, Restore backup adds copies without replacing existing work. Large backup files need substantial free memory; avoid accumulating huge media collections in a single workspace.
+
+Archive hides an item while retaining it and its original. Help & device storage → Archived items restores it. Recover recordings lists interrupted sessions with saved chunks. Review any recovered clip before relying on it; its ending may be incomplete.
+
+If another tab saves newer work, the older tab refuses to overwrite it. Export that tab if it contains unsaved edits, reload, and restore its backup as additional projects if needed.
+
+## Optional private remote backup
+
+An installation-owner invitation is required to create a backup account. There is no shared demo login. Use a unique password of at least 12 characters. Remote backup → Back up now stores a private server copy; automatic backup can run after saves. This is backup and restore, not live multi-device collaboration.
+
+On another device, sign in and choose Restore latest as copies. If another device has saved newer work, restore it before backing up again. A conflict never silently overwrites the newer server snapshot. The default account quota is 2 GiB.
+
+Changing your password signs out older sessions. Deleting a remote account requires its password and typing DELETE; device-local work remains. Clearing browser data or uninstalling a native app removes local data, so verify an independent backup first. See the in-app Data & privacy page for storage and retention details.

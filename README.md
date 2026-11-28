@@ -45,7 +45,7 @@ Chromium capture tests use synthetic camera/microphone devices. The Android inst
 
 ## Native builds
 
-`npx cap open ios` or `npx cap open android`. Capacitor 8 requires Xcode 26 for iOS. Android uses SDK 36 and Java 21. Application ID is currently `com.fieldwalk.app`; confirm final ownership and store identity before signing. No App Store or Play Store publication is implied by a simulator/debug build.
+`npx cap open ios` or `npx cap open android`. Capacitor 8 requires Xcode 26 for iOS. The app targets iOS/iPadOS 16 or later. Android uses SDK 36 and Java 21; keep Android System WebView updated. PDF.js uses its compatibility build for older browsers. Application ID is currently `com.fieldwalk.app`; confirm final ownership and store identity before signing. No App Store or Play Store publication is implied by a simulator/debug build.
 
 Web exports use browser downloads. Native exports use private cache files and the share sheet. Native camera results and original files are stored privately. Generated web assets are copied with `npm run native:sync` before each native build; native assets are bundled rather than relying on a web service worker.
 
