@@ -39,8 +39,13 @@ class FieldwalkBridgeViewController: CAPBridgeViewController {
                 note.value = 'Native iOS filesystem and notebook verification';
                 note.dispatchEvent(new Event('input', { bubbles: true }));
                 await new Promise(r => setTimeout(r, 1000));
-                const recovery = await native.nativeReadState();
-                if (!recovery.projects.some(p => p.walks.some(w => w.notes.some(n => n.text === note.value)))) throw Error('Native recovery copy not found');
+                let recovery;
+                for (let attempt = 0; attempt < 100; attempt++) {
+                  recovery = await native.nativeReadState();
+                  if (recovery?.projects.some(p => p.walks.some(w => w.notes.some(n => n.text === note.value)))) break;
+                  await new Promise(r => setTimeout(r, 100));
+                }
+                if (!recovery?.projects.some(p => p.walks.some(w => w.notes.some(n => n.text === note.value)))) throw Error('Native recovery copy not found');
                 result.checks.push('notebook saved to native filesystem');
                 await native.nativeWriteBlob('ios-original-fixture', new Blob(['ios fixture'], { type: 'text/plain' }));
                 if (await (await native.nativeReadBlob('ios-original-fixture')).text() !== 'ios fixture') throw Error('Original file did not round trip');

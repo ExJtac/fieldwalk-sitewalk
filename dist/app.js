@@ -19,7 +19,7 @@ const walk=()=>current()?.walks.find(w=>w.id===current().selectedWalk);
 const button=(label,action,ico,cls='')=>`<button type="button" class="btn ${cls}" data-action="${action}">${ico?icon(ico):''}${label}</button>`;
 function toast(msg){$('#toast').textContent=msg;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),4500);}
 function error(e){console.error(e);toast(e?.message||String(e));}
-async function save(){const snapshot=structuredClone(state);$('#save-label')?.replaceChildren(document.createTextNode('Saving…'));const pending=saveChain.catch(()=>{}).then(()=>put('data','state',snapshot));saveChain=pending;try{await pending;if(pending===saveChain)$('#save-label')?.replaceChildren(document.createTextNode('Saved on this device'));cloud.scheduleBackup(()=>structuredClone(state));}catch(e){$('#save-label')?.replaceChildren(document.createTextNode('Save failed · export a backup'));error(new Error(e?.message?.includes('Another tab')?e.message:'Could not save. Storage may be full. Export a backup before leaving.'));throw e;}}
+async function save(){const snapshot=structuredClone(state);$('#save-label')?.replaceChildren(document.createTextNode('Saving…'));const pending=saveChain.catch(()=>{}).then(()=>put('data','state',snapshot));saveChain=pending;try{await pending;if(pending===saveChain)$('#save-label')?.replaceChildren(document.createTextNode('Saved on this device'));cloud.scheduleBackup(()=>structuredClone(state));}catch(e){$('#save-label')?.replaceChildren(document.createTextNode('Save failed · export a backup'));const failure=new Error(e?.message?.includes('Another tab')?e.message:'Could not save. Storage may be full. Export a backup before leaving.',{cause:e});error(failure);throw failure;}}
 function newWalk(name='Site walk'){return {id:id(),name,date:new Date().toISOString(),status:'active',notes:[],drawings:[],media:[],issues:[],checklists:[]};}
 function url(blob){const u=URL.createObjectURL(blob);urls.push(u);return u;}
 function dialog(title,body,onSubmit){
@@ -120,21 +120,21 @@ async function projectAction(a){
   if(a.startsWith('open-project:'))return true;a='new-walk';
  }
  const p=current();
- if(a==='restore-project'){await changeProjects(()=>p.archived=false);projectFilter='active';await navigate('project');toast('Project restored.');return true;}
+ if(a==='restore-project'){await changeProjects(()=>current().archived=false);projectFilter='active';await navigate('project');toast('Project restored.');return true;}
  if(p.archived&&a!=='edit-project'){toast('Restore this project before changing its walks.');return true;}
  if(a==='new-walk'){
   dialog('Start a site walk',`<div class="dialog-project">${icon('folder')}<div><strong>${esc(p.name)}</strong><small>${esc(p.location||'No site location added')}</small></div></div>${label('Walk name','<input name="name" placeholder="e.g. Level 2 rough-in inspection" required maxlength="120" autocomplete="off">')}<p class="muted">Drawings, notes and media captured during this visit stay in this walk.</p>${actions('Start walk')}`,async f=>{
-   const name=String(f.get('name')).trim();if(!name)throw Error('Enter a walk name.');const n=newWalk(name);await changeProjects(()=>{p.walks.unshift(n);p.selectedWalk=n.id;});drawingId=null;noteId=null;await navigate('overview');
+   const name=String(f.get('name')).trim();if(!name)throw Error('Enter a walk name.');const n=newWalk(name);await changeProjects(()=>{const target=current();target.walks.unshift(n);target.selectedWalk=n.id;});drawingId=null;noteId=null;await navigate('overview');
   });return true;
  }
  if(a==='edit-project'){
-  dialog('Edit project',`${label('Project name',`<input name="name" required maxlength="120" value="${esc(p.name)}">`)}${label('Site location',`<input name="location" maxlength="500" value="${esc(p.location)}">`)}${actions('Save project')}`,async f=>{const name=String(f.get('name')).trim();if(!name)throw Error('Enter a project name.');await changeProjects(()=>{p.name=name;p.location=String(f.get('location')).trim();p.demo=false;});await render();});return true;
+  dialog('Edit project',`${label('Project name',`<input name="name" required maxlength="120" value="${esc(p.name)}">`)}${label('Site location',`<input name="location" maxlength="500" value="${esc(p.location)}">`)}${actions('Save project')}`,async f=>{const name=String(f.get('name')).trim();if(!name)throw Error('Enter a project name.');await changeProjects(()=>{const target=current();target.name=name;target.location=String(f.get('location')).trim();target.demo=false;});await render();});return true;
  }
  if(a==='archive-project'){
-  dialog('Archive project',`<p>Archive <strong>${esc(p.name)}</strong>? Its walks, drawings, notes and original media will be kept. You can restore it from Archived projects.</p>${actions('Archive project')}`,async()=>{await changeProjects(()=>p.archived=true);projectFilter='active';await navigate('projects');toast('Project archived. Its records are safe and recoverable.');});return true;
+  dialog('Archive project',`<p>Archive <strong>${esc(p.name)}</strong>? Its walks, drawings, notes and original media will be kept. You can restore it from Archived projects.</p>${actions('Archive project')}`,async()=>{await changeProjects(()=>current().archived=true);projectFilter='active';await navigate('projects');toast('Project archived. Its records are safe and recoverable.');});return true;
  }
  const w=p.walks.find(w=>w.id===a.split(':')[1]);if(!w)throw Error('Site walk not found.');
- if(a.startsWith('open-walk:')){if(w.archived){toast('Restore this walk before opening it.');return true;}await changeProjects(()=>p.selectedWalk=w.id);drawingId=null;noteId=null;await navigate('overview');return true;}
- if(a.startsWith('restore-walk:')){await changeProjects(()=>{w.archived=false;p.selectedWalk=w.id;});walkFilter='all';await navigate('project');toast('Walk restored.');return true;}
- dialog('Archive site walk',`<p>Archive <strong>${esc(w.name)}</strong>? All of its records will be kept. Restore it from the Archived filter in this project.</p>${actions('Archive walk')}`,async()=>{await changeProjects(()=>{w.archived=true;if(p.selectedWalk===w.id)p.selectedWalk=p.walks.find(x=>!x.archived)?.id||w.id;});await navigate('project');toast('Walk archived.');});return true;
+ if(a.startsWith('open-walk:')){if(w.archived){toast('Restore this walk before opening it.');return true;}await changeProjects(()=>current().selectedWalk=w.id);drawingId=null;noteId=null;await navigate('overview');return true;}
+ if(a.startsWith('restore-walk:')){await changeProjects(()=>{const target=current();target.walks.find(x=>x.id===w.id).archived=false;target.selectedWalk=w.id;});walkFilter='all';await navigate('project');toast('Walk restored.');return true;}
+ dialog('Archive site walk',`<p>Archive <strong>${esc(w.name)}</strong>? All of its records will be kept. Restore it from the Archived filter in this project.</p>${actions('Archive walk')}`,async()=>{await changeProjects(()=>{const target=current();target.walks.find(x=>x.id===w.id).archived=true;if(target.selectedWalk===w.id)target.selectedWalk=target.walks.find(x=>!x.archived)?.id||w.id;});await navigate('project');toast('Walk archived.');});return true;
 }

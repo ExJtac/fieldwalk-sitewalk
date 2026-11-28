@@ -20,7 +20,10 @@ test('X, Cancel and Escape dismiss required forms without creating records or va
  }
  expect(await page.evaluate(()=>window.invalidEvents)).toBe(0);
  await page.locator('.heading-actions').getByRole('button',{name:'Start site walk',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Start walk',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();expect(await page.evaluate(()=>window.invalidEvents)).toBeGreaterThan(0);expect(await state(page)).toEqual(created);
- await page.getByRole('button',{name:'Close',exact:true}).click();
+ await page.getByLabel('Walk name',{exact:true}).fill('Retry after storage failure');
+ await page.evaluate(()=>{const original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(this.name==='data'&&key==='state'){IDBObjectStore.prototype.put=original;throw new DOMException('Test storage pressure','QuotaExceededError');}return original.call(this,value,key);};});
+ await page.getByRole('dialog').getByRole('button',{name:'Start walk',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();await expect(page.locator('#toast')).toContainText('Storage may be full');expect(await state(page)).toEqual(created);
+ await page.getByRole('dialog').getByRole('button',{name:'Start walk',exact:true}).click();await expect(page.getByRole('heading',{name:'Retry after storage failure',exact:true})).toBeVisible();const saved=await state(page);expect(saved.projects.find(p=>p.id===saved.selected).walks).toHaveLength(1);
 });
 test('projects organize independent walks, search, status, archive and recovery',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('./');await createProject(page);
