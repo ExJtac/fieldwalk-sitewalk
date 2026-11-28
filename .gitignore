@@ -11,3 +11,5 @@ playwright-report/
 *.jks
 build/
 ios-evidence/
+
+releases/
