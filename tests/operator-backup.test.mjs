@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,writeFileSync,existsSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {randomBytes} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import {createApp} from '../server/app.mjs';
+test('encrypted server backup restores originals and rejects altered ciphertext',()=>{const dir=mkdtempSync(join(tmpdir(),'fieldwalk-recovery-')),source=join(dir,'source'),target=join(dir,'restored'),badTarget=join(dir,'bad'),archive=join(dir,'backup.fwbackup'),key=randomBytes(32).toString('hex');try{const server=createApp({dataDir:source});server.db.prepare('INSERT INTO users VALUES(?,?,?,?,?)').run('owner','test@example.test','Fixture','salt:hash',new Date().toISOString());const path=join(source,'files','11111111-1111-1111-1111-111111111111');writeFileSync(path,'original data');server.db.prepare('INSERT INTO files VALUES(?,?,?,?,?,?,?)').run('owner','f1','fixture.txt','text/plain',13,path,'testhash');server.close();const create=spawnSync(process.execPath,['scripts/backup.mjs','create',archive],{env:{...process.env,DATA_DIR:source,BACKUP_KEY:key},encoding:'utf8'});assert.equal(create.status,0,create.stderr);const restore=spawnSync(process.execPath,['scripts/backup.mjs','restore',archive],{env:{...process.env,RESTORE_DIR:target,BACKUP_KEY:key},encoding:'utf8'});assert.equal(restore.status,0,restore.stderr);const db=new DatabaseSync(join(target,'fieldwalk.sqlite'));const file=db.prepare('SELECT path FROM files').get();assert.equal(readFileSync(file.path,'utf8'),'original data');db.close();const data=readFileSync(archive);data[45]^=1;writeFileSync(archive,data);const corrupt=spawnSync(process.execPath,['scripts/backup.mjs','restore',archive],{env:{...process.env,RESTORE_DIR:badTarget,BACKUP_KEY:key},encoding:'utf8'});assert.notEqual(corrupt.status,0);assert.equal(existsSync(join(badTarget,'fieldwalk.sqlite')),false);}finally{rmSync(dir,{recursive:true,force:true});}});

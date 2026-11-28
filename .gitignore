@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+*.log
+.openai/*.tar.gz
+
+.data/
+test-results/
+playwright-report/
+.env
+*.keystore
+*.jks
+build/
+ios-evidence/
