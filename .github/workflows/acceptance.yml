@@ -1,19 +1,30 @@
 name: SiteWalk acceptance
 on:
   workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Application commit (blank uses this workflow commit)
+        required: false
+      native_only:
+        description: Run native simulator checks only
+        type: boolean
+        default: false
   push:
     branches: [codex/fieldwalk-production]
 permissions:
   contents: read
 concurrency:
-  group: acceptance-${{ github.ref }}
+  group: acceptance-${{ github.ref }}-${{ inputs.native_only && github.run_id || 'full' }}
   cancel-in-progress: true
 jobs:
   web:
+    if: ${{ !inputs.native_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -37,6 +48,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -55,7 +68,7 @@ jobs:
           SIM_KIND: ${{ matrix.device }}
           FIELDWALK_TEST_INVITE: ${{ secrets.FIELDWALK_TEST_INVITE }}
         run: |
-          DEVICE_ID=$(xcrun simctl list devices available -j | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>console.log(Object.values(JSON.parse(s).devices).flat().find(d=>d.name.includes(process.env.SIM_KIND))?.udid||""));')
+          DEVICE_ID=$(xcrun simctl list -j | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{const all=JSON.parse(s);for(const r of all.runtimes.filter(r=>r.isAvailable!==false&&r.identifier.includes(".iOS-")).sort((a,b)=>b.version.localeCompare(a.version,undefined,{numeric:true}))){const d=(all.devices[r.identifier]||[]).find(d=>d.isAvailable!==false&&d.name.includes(process.env.SIM_KIND));if(d){console.log(d.udid);return;}}})')
           test -n "$DEVICE_ID"
           xcrun simctl boot "$DEVICE_ID"
           DEVICE_ID="$DEVICE_ID" node -e 'require("node:child_process").execFileSync("xcrun",["simctl","bootstatus",process.env.DEVICE_ID,"-b"],{stdio:"inherit",timeout:240000})' 
@@ -64,15 +77,21 @@ jobs:
           RUNTIME_PATH=$(DEVICE_ID="$DEVICE_ID" xcrun simctl list -j | DEVICE_ID="$DEVICE_ID" node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{const all=JSON.parse(s),id=Object.entries(all.devices).find(([,ds])=>ds.some(d=>d.udid===process.env.DEVICE_ID))?.[0];console.log(all.runtimes.find(r=>r.identifier===id)?.bundlePath||"")});')
           SWIFT_FALLBACK="$RUNTIME_PATH/Contents/Resources/RuntimeRoot/System/Cryptexes/OS/usr/lib/swift"
           if [ -f "$SWIFT_FALLBACK/libswiftWebKit.dylib" ]; then export SIMCTL_CHILD_DYLD_FALLBACK_LIBRARY_PATH="$SWIFT_FALLBACK"; fi
-          xcrun simctl launch --console "$DEVICE_ID" com.castx.sitewalk --fieldwalk-acceptance --fieldwalk-cloud-invite "$FIELDWALK_TEST_INVITE" > "$RUNNER_TEMP/fieldwalk-console.log" 2>&1 &
-          APP_CONSOLE_PID=$!
-          CONTAINER=$(xcrun simctl get_app_container "$DEVICE_ID" com.castx.sitewalk data)
           mkdir -p ios-evidence
+          DEVICE_ID="$DEVICE_ID" node - <<'NODE'
+          const {spawnSync}=require('node:child_process'),fs=require('node:fs');
+          const invite=process.env.FIELDWALK_TEST_INVITE||'';
+          const result=spawnSync('xcrun',['simctl','launch','--terminate-running-process',process.env.DEVICE_ID,'com.castx.sitewalk','--fieldwalk-acceptance','--fieldwalk-cloud-invite',invite],{encoding:'utf8',timeout:90000});
+          let output=(result.stdout||'')+(result.stderr||'');if(invite)output=output.split(invite).join('[REDACTED_INVITATION]');
+          fs.writeFileSync('ios-evidence/launch.log',output);
+          if(result.status!==0)throw Error('Simulator launch failed: '+(result.error?.code||result.status));
+          console.log('Simulator application launched.');
+          NODE
+          CONTAINER=$(xcrun simctl get_app_container "$DEVICE_ID" com.castx.sitewalk data)
           RESULT=""
           for attempt in $(seq 1 90); do
             RESULT=$(find "$CONTAINER" -name acceptance-result.json -type f | head -1)
             if [ -n "$RESULT" ]; then break; fi
-            if ! kill -0 "$APP_CONSOLE_PID" 2>/dev/null; then break; fi
             if [ $((attempt % 10)) -eq 0 ]; then echo "Waiting for native acceptance: $attempt seconds"; fi
             sleep 1
           done
