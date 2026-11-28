@@ -41,7 +41,7 @@ npx playwright test             # Actual PDF, ink, observations, media, report, 
 npm run native:sync
 ```
 
-Chromium capture tests use synthetic camera/microphone devices. The Android instrumentation test checks the actual Capacitor bridge, native file persistence, audio recording/playback and activity recreation. The iOS CI acceptance harness runs only in Debug when launched with `--fieldwalk-acceptance`; it verifies native notebook/filesystem persistence, drawing rendering and PDF generation in a fresh simulator. It is excluded from Release compilation. Physical device tests and store signing remain separate gates.
+Chromium capture tests use synthetic camera/microphone devices. The Android instrumentation test checks the actual Capacitor bridge, native file persistence, audio recording/playback and activity recreation. Unsigned simulator and device Release archives are available through CI. The iOS CI acceptance harness runs only in Debug when launched with `--fieldwalk-acceptance`; it verifies native notebook/filesystem persistence, drawing rendering and PDF generation in a fresh simulator. It is excluded from Release compilation. Physical device tests and store signing remain separate gates.
 
 ## Native builds
 

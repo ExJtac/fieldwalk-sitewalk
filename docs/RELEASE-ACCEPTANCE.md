@@ -18,12 +18,14 @@ Excluded from this release: team collaboration, billing, AI transcription, measu
 - [x] Phone and tablet browser/emulator layout, native iPhone/iPad safe areas and navigation reviewed.
 - [x] iOS simulator build and native storage/drawing/PDF/remote-backup workflow on iPhone and iPad.
 - [x] Android debug/release build, emulator workflow, native camera/video and PDF sharing.
+- [x] Unsigned iOS device Release archive build, source/checksum and bundle identity verification.
 - [x] Browser interrupted-recording recovery and Android background stop/save.
 - [x] Native original persistence and Android activity recreation.
 - [ ] Physical iPhone/iPad and Android phone/tablet capture, permissions, stylus and destination-specific sharing.
 - [ ] Physical lock/call/permission-revocation interruption checks and signed upgrade/data-retention checks.
-- [ ] CAS-TX deployment and rollback rehearsal final record.
+- [x] CAS-TX HTTPS deployment, exact deployed asset verification, backup, rollback rehearsal and unchanged sibling routes.
 - [x] Restore from a server backup on a clean installation.
-- [ ] Store identity, signing, artwork, privacy/support details and owner accounts confirmed.
+- [x] Owner confirmed SiteWalk, By CAS Solutions; unsigned builds requested first.
+- [ ] Store identifier registration, signing, final privacy/support review and owner accounts.
 
 No check may be marked passed merely because its code exists. Record commands, versions, actual devices/browsers and observed outcomes in VALIDATION.md.

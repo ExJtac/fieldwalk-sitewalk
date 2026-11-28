@@ -1,0 +1,49 @@
+{
+  "name": "SiteWalk",
+  "publisher": "CAS Solutions",
+  "release": "0.2.0-rc2",
+  "status": "unsigned release candidate",
+  "applicationId": "com.castx.sitewalk",
+  "applicationCommit": "89b8feb05dafe1ced26939058c1e762bc414974a",
+  "demo": "https://cas-tx.com/Sitewalk/",
+  "acceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46109743757",
+  "unsignedIosArchiveRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46109957097",
+  "verified": {
+    "coreTests": 21,
+    "ciBrowserPassed": 10,
+    "ciBrowserIntentionallySkipped": 2,
+    "deployedBrowserPassed": 8,
+    "androidInstrumentationPassed": 2,
+    "iphoneSimulator": true,
+    "ipadSimulator": true,
+    "androidNativePhotoVideoAudio": true,
+    "androidNativePdfShare": true,
+    "nativeHttpsBackupRestore": true,
+    "unsignedIosDeviceReleaseBuild": true,
+    "encryptedOffHostBackupRestore": true,
+    "deploymentRollbackRehearsal": true
+  },
+  "pending": [
+    "Physical-device camera, microphone, stylus, interruption and accessibility acceptance",
+    "Store identifier registration, signing and distribution (deferred by owner)",
+    "Owner backup-key custody and operational notification review"
+  ],
+  "packages": {
+    "SiteWalk-android-debug.apk": {
+      "bytes": 11794614,
+      "sha256": "3664941b60135bb8edd40ab15b61011b6a7bd4047bf4a8916d555582f8a500e1"
+    },
+    "SiteWalk-android-unsigned.aab": {
+      "bytes": 8958706,
+      "sha256": "943aa8fad0f5e4e95761cbc7f465240fb0b91521a529d531e45b259af69046c6"
+    },
+    "SiteWalk-ios-simulator.tar.gz": {
+      "bytes": 6066308,
+      "sha256": "9234b6a36e0b382d16facb7fe076a31c465db52ed52df1220e77300d17b2db9d"
+    },
+    "SiteWalk-ios-unsigned-device-archive.tar.gz": {
+      "bytes": 9037694,
+      "sha256": "f4599a9261ce0c8799ca540d59c61ea6606aaee39b7599a4aa21e49f98f081bb"
+    }
+  }
+}

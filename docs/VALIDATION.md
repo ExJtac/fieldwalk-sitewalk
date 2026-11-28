@@ -7,22 +7,25 @@ Date: November 27–28, 2026 (America/Denver / UTC). Status: release candidate; 
 | Area | Evidence and result |
 |---|---|
 | Domain, storage and API | `npm test`: 21 passing tests covering walk isolation, typed/ink notes, binary backup/restore, invalid imports, atomicity, stale-tab protection, authentication, CSRF, user isolation, expiry, quotas, upload validation, remote revisions, password changes, account deletion and authenticated encrypted restore/tamper rejection. |
-| Browser workflows | Desktop Chromium and Pixel 7 browser profile: eight passing deployed tests on final source 1587095 (49.5 seconds), including PDF upload/markup, findings, checklist, photo, audio/video capture/playback, export, additive restore, offline reload, interrupted-recording recovery and remote backup/conflict. Capture devices are synthetic. |
+| Browser workflows | Desktop Chromium and Pixel 7 browser profile: eight passing deployed tests on final SiteWalk source 89b8feb (47.8 seconds), including PDF upload/markup, findings, checklist, photo, audio/video capture/playback, export, additive restore, offline reload, interrupted-recording recovery and remote backup/conflict. Capture devices are synthetic. |
 | Tablet browser | Linux WebKit with iPad Pro 11 profile: full walk and remote backup/conflict passed. Two synthetic media tests are explicitly skipped for WebKit; no physical Safari capture claim. |
-| Android bridge/storage | Android API 36 ARM64 emulator, Java 21 and SDK 36: two instrumentation tests passed on functional source 979f77f (21.539 seconds); final 1587095 changes only the preview notice CSS. Final debug/release packages were rebuilt, and native HTTPS backup and PDF sharing were rerun on those packages. Native filesystem originals/recovery metadata, audio recording/playback, background stop/save, and activity recreation were exercised. |
-| Android native camera/video | System camera flow captured a synthetic JPEG (39,914 bytes); system video flow saved a playable MP4 (2,457,015 bytes, readyState 4). These are emulator camera feeds, not physical sensors. |
+| Android bridge/storage | Android API 36 ARM64 emulator, Java 21 and SDK 36: two instrumentation tests passed for `com.castx.sitewalk` (19.359 seconds). Final packages include the subsequent SW avatar text update; native HTTPS backup and PDF sharing were rerun on the final packages. Native filesystem originals/recovery metadata, audio recording/playback, background stop/save, and activity recreation were exercised. |
+| Android native camera/video | System camera flow captured a synthetic JPEG (39,020 bytes); system video flow saved a playable MP4 (986,466 bytes, readyState 4). These are emulator camera feeds, not physical sensors. |
 | Android native remote backup | Actual HTTPS service: invitation registration, cookie session, image upload, snapshot, sign-out/sign-in, original download and additive restore passed. Test accounts deleted afterward. Repeated at a tablet viewport (1600×2560, density 240). |
 | Android export | Generated PDF opened the Android system share sheet. Destination-specific file applications still require physical-device verification. |
 | Android package | Debug APK and unsigned release AAB built successfully. `jarsigner -verify` confirms the release bundle is unsigned. |
 | PDF output | Actual five-page app export rendered using Poppler and inspected page by page. Typed notes, sketches, numbered drawing observations, per-sheet ink, checklists, photo caption/preview and pagination were verified. |
 | Deployment isolation | Caddy validates; `/Sitewalk/` and API health return success over HTTPS; camera/microphone are allowed for self. CAS-TX home, Tracking, CrewClock, Bidlark and Oh That's Cheap returned HTTP 200 with identical body hashes before/after the scoped deployment. |
+| Rollback rehearsal | Switched live service from 89b8feb to 5b7b075, verified health, returned to 89b8feb and verified public HTTPS health. Data directory preserved. Existing five sibling routes retained identical content hashes afterward. |
 | Server recovery | Encrypted live-service archive restored into a separate empty directory; SQLite integrity_check returned `ok`. This live baseline contained zero accounts/files. The separate automated populated-archive test verifies originals and account/snapshot restoration. |
 | Independent backup | Private GitHub workflow run 46108149447 successfully fetched ciphertext using a forced-command SSH key. Artifact checksum, AES-GCM authentication and clean restore passed locally. Encryption key is not stored in GitHub. Daily schedule and six-day artifact retention configured. |
 | Dependency review | Production `npm audit --omit=dev --audit-level=high`: zero reported vulnerabilities at verification time. This is not a comprehensive security certification. |
 
 ## iOS verification
 
-Unsigned Xcode 26.3 simulator compilation and native workflow acceptance passed on separate iPhone and iPad jobs in run 46108438923. Both exercised native notes/original persistence, drawing rendering, PDF generation and actual HTTPS account/backup/restore. The hosted iOS 18.5 runtime initially exited because it could not locate `libswiftWebKit.dylib`; this matches [Apple's documented simulator issue](https://developer.apple.com/forums/thread/785964). The CI-only runtime library fallback follows Apple's workaround and does not alter the app's iOS 16 deployment target. Final application source is `1587095d4e4fc88d9101793dff0a733d8c02ea94`; the corresponding acceptance run is 46109216190.
+Unsigned device Release archive: run [46109957097](https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46109957097) passed for tested application source `89b8feb05dafe1ced26939058c1e762bc414974a`. Downloaded archive checksum, source stamp, `iphoneos` platform, `SiteWalk` display name and `com.castx.sitewalk` identifier were verified. No app code-signature directory is present. This is a build result, not physical-device acceptance.
+
+Unsigned Xcode 26.3 simulator compilation and native workflow acceptance passed on separate iPhone and iPad jobs in final SiteWalk run [46109743757](https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46109743757). Both exercised native notes/original persistence, drawing rendering, PDF generation and actual HTTPS account/backup/restore. The hosted iOS 18.5 runtime initially exited because it could not locate `libswiftWebKit.dylib`; this matches [Apple's documented simulator issue](https://developer.apple.com/forums/thread/785964). The CI-only runtime library fallback follows Apple's workaround and does not alter the app's iOS 16 deployment target. Final application source is `89b8feb05dafe1ced26939058c1e762bc414974a`; the corresponding acceptance run is 46109743757.
 
 ## Evidence locations
 
@@ -30,7 +33,6 @@ The private repository is https://github.com/ExJtac/fieldwalk-sitewalk. Browser 
 
 ## Remaining release gates
 
-- Successful final iPhone/iPad simulator acceptance and unsigned artifact capture.
 - Physical iPhone, iPad/Apple Pencil, Android phone/tablet testing, including permission denial/recovery, lock/call interruptions, actual sensor quality, realistic large projects, low storage, accessibility and installed-app upgrades.
 - Store identifier registration, Apple and Google developer accounts, distribution signing, signed device testing, store metadata/privacy forms and submission.
 - Owner review of operational notification settings and independent recovery-key custody.
