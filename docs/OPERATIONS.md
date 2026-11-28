@@ -26,3 +26,13 @@ Encryption and authenticated decryption stream from disk; reserve temporary disk
 ## Monitoring
 
 Watch process health, HTTP error rate, free disk, staging files and backup failures. Default per-account remote storage quota is 2 GiB. Uploads are capped at 300 MiB. Media signature checks reject obvious MIME mismatches; they do not constitute malware scanning. The public demo should be used with sample data until the release acceptance matrix is complete.
+
+## Current CAS-TX installation
+
+The isolated service is `fieldwalk` on loopback port 4338. Releases are under `/opt/fieldwalk/releases`, `current` is the active symlink, live data is `/var/lib/fieldwalk`, and root-only configuration is in `/etc/fieldwalk`. The scoped Caddy import is `/etc/caddy/cas-sitewalk.caddy`. Do not change sibling services.
+
+`fieldwalk-backup.timer` creates encrypted archives daily around 08:15 UTC. A restricted SSH key can read only the latest encrypted archive, never an interactive shell or arbitrary files. The private repository's **Fieldwalk off-host backup** workflow copies that ciphertext at 09:00 UTC and retains it as an Actions artifact for six days. It rejects a source archive more than 12 hours old. The encryption key is absent from GitHub; keep the owner-only key copy separate from the archives. Local retention is pruned conservatively so operator copies remain within the published seven-day maximum.
+
+On this Mac, `.data/operator/app.env` contains the private registration invitation (`REGISTRATION_TOKEN`), and `.data/operator/backup.env` contains the recovery key. Both are ignored by Git and readable only by the owner. Do not share these files publicly. The backup export SSH key in that directory is restricted to ciphertext export on the server. To revoke CI export, remove only its `fieldwalk-ci-encrypted-backup` line from root's authorized_keys and delete the corresponding repository secret.
+
+For recovery, download the encrypted artifact from the private repository, verify its SHA256SUMS, and run the restore command with the separately held BACKUP_KEY. GitHub Actions reports failed backup jobs through the repository's normal workflow status/notification settings; configure the owner's desired notifications in GitHub before relying on unattended operations.

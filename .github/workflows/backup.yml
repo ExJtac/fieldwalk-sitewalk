@@ -1,0 +1,33 @@
+name: Fieldwalk off-host backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: fieldwalk-offhost-backup
+  cancel-in-progress: false
+jobs:
+  encrypted-copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch encrypted archive using a restricted read-only SSH key
+        env:
+          BACKUP_SSH_KEY: ${{ secrets.FIELDWALK_BACKUP_SSH_KEY }}
+          BACKUP_KNOWN_HOST: ${{ secrets.FIELDWALK_BACKUP_KNOWN_HOST }}
+        run: |
+          umask 077
+          printf '%s\n' "$BACKUP_SSH_KEY" > "$RUNNER_TEMP/backup-key"
+          printf '%s\n' "$BACKUP_KNOWN_HOST" > "$RUNNER_TEMP/backup-host"
+          mkdir -p encrypted-backup
+          ssh -i "$RUNNER_TEMP/backup-key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/backup-host" root@64.177.126.42 > encrypted-backup/fieldwalk.fwbackup
+          test "$(head -c 9 encrypted-backup/fieldwalk.fwbackup)" = FWBACKUP2
+          sha256sum encrypted-backup/fieldwalk.fwbackup > encrypted-backup/SHA256SUMS
+          rm "$RUNNER_TEMP/backup-key"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fieldwalk-encrypted-backup-${{ github.run_id }}
+          path: encrypted-backup/
+          retention-days: 6
