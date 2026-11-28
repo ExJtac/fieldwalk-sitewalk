@@ -15,7 +15,7 @@ Open http://localhost:4175. Node 22.16+ is required. For optional private remote
 
 ## Features
 
-- Projects and independent walks, editing, completion/reopening, search, recoverable item archives.
+- Project dashboard with name/location search and sorting; separate project details and searchable walk lists; independent project/walk creation, editing, status filters and recoverable project/walk/item archives.
 - Live web photo/video capture; native photo capture and mobile video camera picker; existing-media import, captions, playback and original downloads.
 - Audio recording, pause/resume, incremental durable recording chunks, interruption recovery and a 250 MB automatic segment limit. Foreground recording stops and saves on backgrounding. Continuous background recording is not supported.
 - Multi-page PDF and image drawings, zoom, per-sheet ink, highlighting, rectangles, arrows, text, undo, drawing-linked observation pins and marked-up PNG exports.
@@ -52,6 +52,7 @@ Web exports use browser downloads. Native exports use private cache files and th
 ## Architecture
 
 - `dist/app.js`: shell and workflow orchestration.
+- `dist/projects.js`: project dashboard, project details and walk lists.
 - `dist/field-features.js`: observations, checklists and search.
 - `dist/storage.js`: device persistence, atomic restore and stale-tab conflict control.
 - `dist/capture.js`: durable recording lifecycle and recovery.

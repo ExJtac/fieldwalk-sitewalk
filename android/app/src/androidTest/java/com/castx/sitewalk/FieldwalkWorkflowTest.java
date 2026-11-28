@@ -19,7 +19,7 @@ public class FieldwalkWorkflowTest {
  private String until(ActivityScenario<MainActivity> s,String expression,String expected)throws Exception{String value="";long end=System.currentTimeMillis()+30000;while(System.currentTimeMillis()<end){value=eval(s,expression);if(value!=null&&value.contains(expected))return value;Thread.sleep(200);}fail("Timed out waiting for "+expected+": "+value);return value;}
  @Test public void nativePersistenceAndRecording()throws Exception{
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   until(scenario,"document.body.innerText","Initial site walkthrough");
+   until(scenario,"document.body.innerText","Projects");
    eval(scenario,"window.__fieldwalkTest='starting'; (async()=>{const app=await import(new URL('./app.js',document.baseURI).href);await app.action('new-note');const title=document.querySelector('#note-title');title.value='Native emulator note';title.dispatchEvent(new Event('input',{bubbles:true}));const text=document.querySelector('#note-text');text.value='Native device persistence verification';text.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(r=>setTimeout(r,500));const native=await import(new URL('./native.js',document.baseURI).href);if(!native.isNative())throw Error('Native bridge not detected');const copy=await native.nativeReadState();if(!copy.projects.some(p=>p.walks.some(w=>w.notes.some(n=>n.text==='Native device persistence verification'))))throw Error('Native state mirror not saved');const original=new Blob(['binary native fixture'],{type:'audio/webm'});await native.nativeWriteBlob('native-test-file',original);const restored=await native.nativeReadBlob('native-test-file');if(await restored.text()!=='binary native fixture')throw Error('Native original file mismatch');window.__fieldwalkTest='native-persistence-passed';})().catch(e=>window.__fieldwalkTest='ERROR: '+e.message);");
    until(scenario,"window.__fieldwalkTest","native-persistence-passed");
    eval(scenario,"window.__fieldwalkTest='recording'; (async()=>{const app=await import(new URL('./app.js',document.baseURI).href);await app.action('audio');await new Promise(r=>setTimeout(r,3500));await app.action('audio');await new Promise(r=>setTimeout(r,1500));const {get}=await import(new URL('./storage.js',document.baseURI).href);const s=await get('data','state');const p=s.projects.find(p=>p.id===s.selected),w=p.walks.find(w=>w.id===p.selectedWalk);const media=w.media.filter(m=>m.type==='audio');if(!media.length)throw Error('No native audio saved');const blob=await get('files',media.at(-1).fileId);if(blob.size<100)throw Error('Native audio empty');await app.navigate('media');window.__fieldwalkTest='native-recording-passed';})().catch(e=>window.__fieldwalkTest='ERROR: '+e.message);");
@@ -32,8 +32,8 @@ public class FieldwalkWorkflowTest {
    scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED);
    eval(scenario,"window.__backgroundTest='pending'; (async()=>{await new Promise(r=>setTimeout(r,1000));const s=await import(new URL('./storage.js',document.baseURI).href);const state=await s.get('data','state');window.__backgroundTest=state.projects.flatMap(p=>p.walks.flatMap(w=>w.media)).filter(m=>m.type==='audio').length>=2?'background-saved':'missing';})().catch(e=>window.__backgroundTest=e.message)");
    until(scenario,"window.__backgroundTest","background-saved");
-   scenario.recreate();until(scenario,"document.body.innerText","Initial site walkthrough");
-   eval(scenario,"document.querySelector('[data-view=notes]').click()");until(scenario,"document.querySelector('#note-text')?.value","Native device persistence verification");
+   scenario.recreate();until(scenario,"document.body.innerText","Projects");
+   eval(scenario,"import(new URL('./app.js',document.baseURI).href).then(app=>app.navigate('notes'))");until(scenario,"document.querySelector('#note-text')?.value","Native device persistence verification");
   }
  }
 }

@@ -2,9 +2,15 @@
 
 Open https://cas-tx.com/Sitewalk/ on a desktop, phone or tablet. This is a release candidate: use sample information until the physical-device acceptance checklist is complete. The Riverside project and drawing are demonstration content, not construction documents.
 
-## Start a walk
+## Projects and site walks
 
-Open the project selector in the left menu, enter a project name and site location, and choose Create project. Use New site walk for each visit. Edit changes the project/site information and walk title. Finish walk marks a visit complete; Reopen walk allows follow-up work. Each walk has its own notes, drawings, media, findings and checklists.
+The app opens on Projects. Use New project to enter the job name and site location. Creating a project does not create a walk: open the project, then choose Start site walk when you are ready to document a visit. The walk dialog shows which project will receive the new record. X, Cancel or Escape dismisses a dialog without creating anything.
+
+Search projects by name or location, sort by latest walk or project name, and open a project to see its visits. Inside a project, search walk titles and filter All walks, In progress, Completed or Archived. Open walk takes you to that visit's drawings, notebook, media, findings, checklists and report. Use the Projects or project-name breadcrumb to move back up a level.
+
+Edit project changes the job name and location. Edit inside a walk changes only its title. Finish walk marks a visit complete; Reopen walk allows follow-up work. Each walk keeps its own records. Stop an audio recording before switching walks or projects.
+
+Archive project removes the job from the active list while preserving all its records and originals. Find it under Archived, open it and choose Restore project. Individual walks can also be archived and restored from their project's Archived filter. Archives remain in local and remote backups.
 
 ## Capture evidence
 
