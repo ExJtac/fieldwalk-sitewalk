@@ -2,6 +2,23 @@
 
 Date: November 27–28, 2026 (America/Denver / UTC). Status: release candidate; physical-device and store-signing acceptance remains open. The live demo is https://cas-tx.com/Sitewalk/.
 
+## Project-management update — November 27, 2026
+
+Application source: `b72b87aa237317fa85f523f4d001cd7e9a8dd31c`. Projects is now the home screen, with project search/sorting, separate project details, independent walk creation, walk status filters and reversible project/walk archives. Dialog close controls no longer submit required forms. Empty projects and archived records survive backup/restore. Save failures preserve a retryable dialog and do not create duplicate walks.
+
+- Core/API tests: 22 passed, including remote backup of empty/archived projects and rejection of dangling selected-walk IDs.
+- Final deployed desktop Chromium and Pixel 7 browser profiles: 14 passed, including X/Cancel/Escape without validation, storage-failure retry, independent walks, search/edit/status/archive/restore, original capture/export/offline and remote backup.
+- Android API 36 instrumentation: 2 passed (21.63 seconds); final APK/AAB built and bundled files matched the deployed source. The native mirror test now polls for saved content instead of assuming a fixed half-second write time.
+- Unsigned iOS device Release archive: run [46112891978](https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46112891978) passed. Source stamp, checksum, bundle identity and bundled project UI matched the release.
+- Desktop/phone/tablet CI browser suite: 19 passed and two synthetic WebKit media tests intentionally skipped in run 46113069845. This includes all new project-management and cancellation cases on WebKit. The iPhone test also passed in that run. A hosted iPad console-launch stall was resolved by selecting the current installed iOS runtime and using a bounded launch without console attachment. Final iPhone and iPad native acceptance both passed in [run 46113693115](https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46113693115), including notebook/original persistence, drawings, PDF and HTTPS account/backup/restore.
+- Live assets matched the tested source; five sibling CAS-TX/Bidlark routes retained identical content hashes. The data directory and service configuration were preserved.
+
+Updated packages are in `releases/0.2.0-rc3-projects/`. Close existing SiteWalk tabs and reopen the app to activate the updated offline cache; do not clear browser/site data. New backups containing projects with no walks require this updated build. Existing backups continue to work.
+
+## Original release verification
+
+The following records describe the preceding 89b8feb release; they remain historical evidence for unchanged capture and recovery features.
+
 ## Verified results
 
 | Area | Evidence and result |

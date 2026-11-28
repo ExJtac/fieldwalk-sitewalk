@@ -1,49 +1,57 @@
 {
   "name": "SiteWalk",
   "publisher": "CAS Solutions",
-  "release": "0.2.0-rc2",
+  "release": "0.2.0-rc3-projects",
   "status": "unsigned release candidate",
   "applicationId": "com.castx.sitewalk",
-  "applicationCommit": "89b8feb05dafe1ced26939058c1e762bc414974a",
+  "applicationCommit": "b72b87aa237317fa85f523f4d001cd7e9a8dd31c",
   "demo": "https://cas-tx.com/Sitewalk/",
-  "acceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46109743757",
-  "unsignedIosArchiveRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46109957097",
+  "changes": [
+    "Projects home with search and sorting",
+    "Independent project and walk creation",
+    "Project details and filtered walk lists",
+    "Recoverable project and walk archives",
+    "X/Cancel/Escape do not validate or submit forms",
+    "Project save retries preserve user edits"
+  ],
+  "browserAcceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46113069845",
+  "nativeAcceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46113693115",
+  "unsignedIosArchiveRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46112891978",
   "verified": {
-    "coreTests": 21,
-    "ciBrowserPassed": 10,
+    "coreTests": 22,
+    "ciBrowserPassed": 19,
     "ciBrowserIntentionallySkipped": 2,
-    "deployedBrowserPassed": 8,
+    "deployedBrowserPassed": 14,
     "androidInstrumentationPassed": 2,
     "iphoneSimulator": true,
     "ipadSimulator": true,
-    "androidNativePhotoVideoAudio": true,
-    "androidNativePdfShare": true,
     "nativeHttpsBackupRestore": true,
     "unsignedIosDeviceReleaseBuild": true,
-    "encryptedOffHostBackupRestore": true,
-    "deploymentRollbackRehearsal": true
+    "exactDeployedAssets": true,
+    "siblingRoutesUnchanged": true
   },
   "pending": [
     "Physical-device camera, microphone, stylus, interruption and accessibility acceptance",
     "Store identifier registration, signing and distribution (deferred by owner)",
     "Owner backup-key custody and operational notification review"
   ],
+  "priorValidation": "docs/release-record-0.2.0-rc2.json",
   "packages": {
     "SiteWalk-android-debug.apk": {
-      "bytes": 11794614,
-      "sha256": "3664941b60135bb8edd40ab15b61011b6a7bd4047bf4a8916d555582f8a500e1"
+      "bytes": 11891252,
+      "sha256": "e39eb78a4f7e1249631a48dc94cc51a3aa4c0965481f6ca70184204de9e71b28"
     },
     "SiteWalk-android-unsigned.aab": {
-      "bytes": 8958706,
-      "sha256": "943aa8fad0f5e4e95761cbc7f465240fb0b91521a529d531e45b259af69046c6"
+      "bytes": 8964209,
+      "sha256": "32022befee02ba7da8d4a40ff337edb1ed415a040e156d9f926d3a96a25834f4"
     },
     "SiteWalk-ios-simulator.tar.gz": {
-      "bytes": 6066308,
-      "sha256": "9234b6a36e0b382d16facb7fe076a31c465db52ed52df1220e77300d17b2db9d"
+      "bytes": 6072387,
+      "sha256": "61503bee4a5b83a3c55c5bb353f07b5b115689b75fde441dd4633ed43e5ffec6"
     },
     "SiteWalk-ios-unsigned-device-archive.tar.gz": {
-      "bytes": 9037694,
-      "sha256": "f4599a9261ce0c8799ca540d59c61ea6606aaee39b7599a4aa21e49f98f081bb"
+      "bytes": 9044847,
+      "sha256": "bd975b80459983dd814ce308d49e03542a9ddee382ef01c6cec39cd0f1fedf93"
     }
   }
 }
