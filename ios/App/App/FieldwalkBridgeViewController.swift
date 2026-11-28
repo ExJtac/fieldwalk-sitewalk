@@ -89,7 +89,9 @@ class FieldwalkBridgeViewController: CAPBridgeViewController {
     }
     private func writeAcceptanceResult(_ result: [String: Any]) {
         do {
-            let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("acceptance-result.json")
+            let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let url = directory.appendingPathComponent("acceptance-result.json")
             try JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys]).write(to: url, options: .atomic)
         } catch { NSLog("Fieldwalk acceptance could not write result: %@", error.localizedDescription) }
     }

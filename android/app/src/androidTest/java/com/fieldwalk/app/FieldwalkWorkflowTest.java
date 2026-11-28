@@ -25,6 +25,13 @@ public class FieldwalkWorkflowTest {
    eval(scenario,"window.__fieldwalkTest='recording'; (async()=>{const app=await import(new URL('./app.js',document.baseURI).href);await app.action('audio');await new Promise(r=>setTimeout(r,3500));await app.action('audio');await new Promise(r=>setTimeout(r,1500));const {get}=await import(new URL('./storage.js',document.baseURI).href);const s=await get('data','state');const p=s.projects.find(p=>p.id===s.selected),w=p.walks.find(w=>w.id===p.selectedWalk);const media=w.media.filter(m=>m.type==='audio');if(!media.length)throw Error('No native audio saved');const blob=await get('files',media.at(-1).fileId);if(blob.size<100)throw Error('Native audio empty');await app.navigate('media');window.__fieldwalkTest='native-recording-passed';})().catch(e=>window.__fieldwalkTest='ERROR: '+e.message);");
    until(scenario,"window.__fieldwalkTest","native-recording-passed");
    until(scenario,"(document.querySelector('audio')?.readyState||0)>0","true");
+   eval(scenario,"(async()=>{const app=await import(new URL('./app.js',document.baseURI).href);await app.action('audio');})()");
+   Thread.sleep(2500);
+   scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED);
+   Thread.sleep(1500);
+   scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED);
+   eval(scenario,"window.__backgroundTest='pending'; (async()=>{await new Promise(r=>setTimeout(r,1000));const s=await import(new URL('./storage.js',document.baseURI).href);const state=await s.get('data','state');window.__backgroundTest=state.projects.flatMap(p=>p.walks.flatMap(w=>w.media)).filter(m=>m.type==='audio').length>=2?'background-saved':'missing';})().catch(e=>window.__backgroundTest=e.message)");
+   until(scenario,"window.__backgroundTest","background-saved");
    scenario.recreate();until(scenario,"document.body.innerText","Initial site walkthrough");
    eval(scenario,"document.querySelector('[data-view=notes]').click()");until(scenario,"document.querySelector('#note-text')?.value","Native device persistence verification");
   }
