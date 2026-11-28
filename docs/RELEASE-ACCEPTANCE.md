@@ -1,6 +1,6 @@
 # Production acceptance — Fieldwalk / CAS-TX Sitewalk
 
-Status: work in progress. A deployed demo is not a production acceptance result.
+Status: deployed release candidate. Automated browser/Android and backup checks have passed; iPhone and iPad simulator acceptance has passed and physical/store gates remain open. See VALIDATION.md.
 
 ## Release scope
 
@@ -12,16 +12,16 @@ Excluded from this release: team collaboration, billing, AI transcription, measu
 
 ## Acceptance gates
 
-- [ ] Core domain and storage tests, including invalid imports, atomicity, backup integrity and cross-project isolation.
-- [ ] Server authentication, CSRF, session expiry, user isolation, upload validation, quotas and concurrency tests.
-- [ ] Desktop workflow through real PDF upload, markup, note, photo/video/audio, export, restore, reload and offline restart.
+- [x] Core domain and storage tests, including invalid imports, atomicity, backup integrity and cross-project isolation.
+- [x] Server authentication, CSRF, session expiry, user isolation, upload validation, quotas and concurrency tests.
+- [x] Desktop workflow through real PDF upload, markup, note, photo/video/audio, export, restore, reload and offline restart.
 - [ ] Phone and tablet responsive layout with no blocked controls or unintended horizontal overflow.
 - [ ] iOS simulator build and workflow; physical iPhone/iPad capture, permissions, playback, stylus and share tests.
 - [ ] Android debug/release build and emulator workflow; physical Android phone/tablet capture, permissions and shares.
 - [ ] Recording interrupted by backgrounding/lock/permission revocation; recovery behavior verified and clearly communicated.
 - [ ] Native durable storage and updates retain prior data; no regression from browser/native path differences.
 - [ ] CAS-TX /Sitewalk HTTPS deployment, route isolation, backup/rollback, production headers and existing-route smoke tests.
-- [ ] Restore from a server backup on a clean installation.
+- [x] Restore from a server backup on a clean installation.
 - [ ] Store identity, signing, artwork, privacy/support details and owner accounts confirmed.
 
 No check may be marked passed merely because its code exists. Record commands, versions, actual devices/browsers and observed outcomes in VALIDATION.md.

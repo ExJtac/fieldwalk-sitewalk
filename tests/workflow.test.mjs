@@ -17,10 +17,11 @@ dom.window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
 dom.window.HTMLDialogElement.prototype.close=function(){this.open=false;};
 const app=await import('../dist/app.js');
 const storage=await import('../dist/storage.js');
+dom.window.scrollTo=()=>{};
 async function settled(){await delay(30);}
 async function snapshot(){await settled();return storage.get('data','state');}
 function setInput(selector,value){const el=document.querySelector(selector);el.value=value;el.dispatchEvent(new dom.window.Event('input',{bubbles:true}));}
-function stroke(selector){const c=document.querySelector(selector);c.onpointerdown({isPrimary:true,button:0,pointerId:1,clientX:100,clientY:100,preventDefault(){}});c.onpointermove({clientX:300,clientY:200});c.onpointerup();}
+function stroke(selector){const c=document.querySelector(selector);c.onpointerdown({isPrimary:true,button:0,pointerId:1,clientX:100,clientY:100,preventDefault(){}});c.onpointermove({pointerId:1,clientX:300,clientY:200});c.onpointerup({pointerId:1});}
 await test('solo walk: notes, ink, drawings, media, backup, and isolation',async t=>{
  await t.test('creates an isolated sample workspace',async()=>{const s=await snapshot();assert.equal(s.projects.length,1);assert.equal(s.projects[0].walks[0].drawings.length,1);assert.equal(s.projects[0].walks[0].notes.length,0);});
  await t.test('persists typing and handwriting; undo persists',async()=>{await app.action('new-note');setInput('#note-title','Field verification');setInput('#note-text','Inspect conduit route\nConfirm clearance');stroke('#note-canvas');let s=await snapshot();const n=s.projects[0].walks[0].notes[0];assert.equal(n.text,'Inspect conduit route\nConfirm clearance');assert.equal(n.strokes.length,1);await app.navigate('overview');await app.navigate('notes');assert.equal(document.querySelector('#note-title').value,'Field verification');await app.action('undo');s=await snapshot();assert.equal(s.projects[0].walks[0].notes[0].strokes.length,0);stroke('#note-canvas');});
