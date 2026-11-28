@@ -4,7 +4,7 @@ import {PDFDocument} from 'pdf-lib';
 const selectTab=(page,name)=>page.locator('.section-tabs').getByRole('button',{name:name==='Media'?/^Media/:name,exact:true}).click();
 async function draw(page,selector){const el=page.locator(selector);await el.scrollIntoViewIfNeeded();const r=await el.boundingBox();await page.mouse.move(r.x+r.width*.2,r.y+r.height*.2);await page.mouse.down();await page.mouse.move(r.x+r.width*.5,r.y+r.height*.3,{steps:10});await page.mouse.up();}
 test('complete field record, PDF sheets, backup, restore and offline persistence',async({page,context})=>{
- const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await expect(page.getByRole('heading',{name:'Initial site walkthrough',exact:true})).toBeVisible();
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('./');await expect(page.getByRole('heading',{name:'Initial site walkthrough',exact:true})).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
  await page.getByRole('button',{name:'Add note',exact:true}).click();await page.getByLabel('Note title',{exact:true}).fill('Coordination notes');await page.getByLabel('Typed field notes',{exact:true}).fill('Check conduit clearance before close-up.');await draw(page,'#note-canvas');
  await selectTab(page,'Drawings');
@@ -22,13 +22,13 @@ test('complete field record, PDF sheets, backup, restore and offline persistence
  expect(errors).toEqual([]);await selectTab(page,'Overview');await page.screenshot({path:`test-results/${test.info().project.name}-overview.png`,fullPage:true});
 });
 test('live photo, audio and video capture using synthetic devices',async({page,browserName})=>{
- test.skip(browserName!=='chromium','Synthetic camera/microphone capture uses Chromium test devices; physical iOS remains required.');await page.goto('/');await page.getByRole('button',{name:'Photo',exact:true}).click();await page.getByRole('button',{name:'Open camera',exact:true}).click();await expect.poll(()=>page.locator('#camera-preview').evaluate(v=>v.videoWidth)).toBeGreaterThan(0);await page.getByRole('button',{name:'Take photo',exact:true}).click();await expect(page.locator('.media-card')).toHaveCount(1);
+ test.skip(browserName!=='chromium','Synthetic camera/microphone capture uses Chromium test devices; physical iOS remains required.');await page.goto('./');await page.getByRole('button',{name:'Photo',exact:true}).click();await page.getByRole('button',{name:'Open camera',exact:true}).click();await expect.poll(()=>page.locator('#camera-preview').evaluate(v=>v.videoWidth)).toBeGreaterThan(0);await page.getByRole('button',{name:'Take photo',exact:true}).click();await expect(page.locator('.media-card')).toHaveCount(1);
  await page.locator('.capture-bar').getByRole('button',{name:'Audio',exact:true}).click();await expect(page.locator('#record-strip')).toBeVisible();await expect.poll(()=>page.locator('#record-time').innerText()).toMatch(/00:0[2-9]/);await page.getByRole('button',{name:'Pause / resume',exact:true}).click();await page.getByRole('button',{name:'Pause / resume',exact:true}).click();await page.getByRole('button',{name:'Stop recording',exact:true}).click();await expect(page.locator('.media-card')).toHaveCount(2);await expect.poll(()=>page.locator('audio').evaluate(a=>a.readyState)).toBeGreaterThan(0);
  await page.getByRole('button',{name:'Video',exact:true}).click();await page.getByRole('button',{name:'Start recording',exact:true}).click();await expect.poll(()=>page.locator('#record-time').innerText()).toMatch(/00:0[2-9]/);await page.getByRole('button',{name:'Stop & save',exact:true}).click();await expect(page.locator('.media-card')).toHaveCount(3);await expect.poll(()=>page.locator('.media-card video').evaluate(v=>v.readyState)).toBeGreaterThan(0);
 });
 
 test('interrupted recordings retain chunks and recover after reload',async({page,browserName})=>{
- test.skip(browserName!=='chromium','Uses synthetic microphone');await page.goto('/');await page.locator('.capture-bar').getByRole('button',{name:'Audio',exact:true}).click();
+ test.skip(browserName!=='chromium','Uses synthetic microphone');await page.goto('./');await page.locator('.capture-bar').getByRole('button',{name:'Audio',exact:true}).click();
  await expect.poll(()=>page.evaluate(async()=>{const {incompleteCaptures}=await import('./capture.js');return (await incompleteCaptures())[0]?.chunks||0;})).toBeGreaterThan(0);
  await page.reload();await expect(page.locator('.page-heading')).toBeVisible();
  await page.evaluate(async()=>{const app=await import('./app.js');await app.action('recover');});
@@ -36,12 +36,12 @@ test('interrupted recordings retain chunks and recover after reload',async({page
  await expect.poll(()=>page.evaluate(async()=>{const {incompleteCaptures}=await import('./capture.js');return (await incompleteCaptures()).length;})).toBe(0);
 });
 test('private remote backup restores originals and detects another device conflict',async({page,context})=>{
- await page.goto('/');const email=`qa-${crypto.randomUUID()}@example.invalid`,password='Acceptance-only-password-2026';
- await page.evaluate(async({email,password})=>{const cloud=await import('./cloud.js');await cloud.signUp('Acceptance',email,password,'fieldwalk-test-invitation');const app=await import('./app.js');await app.action('new-note');}, {email,password});
+ await page.goto('./');const email=`qa-${crypto.randomUUID()}@example.invalid`,password='Acceptance-only-password-2026';
+ await page.evaluate(async({email,password,invite})=>{const cloud=await import('./cloud.js');await cloud.signUp('Acceptance',email,password,invite);const app=await import('./app.js');await app.action('new-note');}, {email,password,invite:process.env.FIELDWALK_TEST_INVITE||'fieldwalk-test-invitation'});
  await page.getByLabel('Typed field notes',{exact:true}).fill('Private backup round trip');await page.getByLabel('Typed field notes',{exact:true}).blur();
  await selectTab(page,'Media');const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Upload media',exact:true}).click();await(await chooser).setFiles('tests/fixtures/site-photo.png');await expect(page.locator('.media-card')).toHaveCount(1);
  const first=await page.evaluate(async()=>{const c=await import('./cloud.js'),s=await import('./storage.js');return c.backupNow(await s.get('data','state'));});expect(first.revision).toBe(1);
- const second=await context.browser().newContext({baseURL:'http://127.0.0.1:4177'});const other=await second.newPage();await other.goto('/');
+ const second=await context.browser().newContext({baseURL:new URL('./',page.url()).href});const other=await second.newPage();await other.goto('./');
  await other.evaluate(async({email,password})=>{const c=await import('./cloud.js'),app=await import('./app.js');await c.signIn(email,password);await c.restoreCloud(app.restoreBackup);await app.navigate('notes');},{email,password});
  await expect(other.getByLabel('Typed field notes',{exact:true})).toHaveValue('Private backup round trip');
  await other.evaluate(async()=>{const c=await import('./cloud.js'),s=await import('./storage.js');await c.backupNow(await s.get('data','state'));});

@@ -1,4 +1,4 @@
-import {Capacitor} from '@capacitor/core';
+import {Capacitor,CapacitorHttp} from '@capacitor/core';
 import {Filesystem,Directory} from '@capacitor/filesystem';
 import {Share} from '@capacitor/share';
 import {Camera,CameraResultType,CameraSource} from '@capacitor/camera';
@@ -13,3 +13,11 @@ export async function nativeWriteState(state){if(!isNative())return;const json=J
 export async function nativeReadState(){if(!isNative())return null;for(const path of ['recovery/state.json','recovery/state-previous.json'])try{const {data}=await Filesystem.readFile({path,directory:Directory.Data});return JSON.parse(decodeURIComponent(escape(atob(data))));}catch{}return null;}
 export async function nativeWriteBlob(id,blob){if(!isNative())return;const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob);});await Filesystem.writeFile({path:`originals/${id}`,data,directory:Directory.Data,recursive:true});await Filesystem.writeFile({path:`originals/${id}.json`,data:btoa(JSON.stringify({type:blob.type})),directory:Directory.Data,recursive:true});}
 export async function nativeReadBlob(id){if(!isNative())return;try{const [file,meta]=await Promise.all([Filesystem.readFile({path:`originals/${id}`,directory:Directory.Data}),Filesystem.readFile({path:`originals/${id}.json`,directory:Directory.Data})]);const type=JSON.parse(atob(meta.data)).type;return new Blob([Uint8Array.from(atob(file.data),c=>c.charCodeAt(0))],{type});}catch{return undefined;}}
+
+export async function nativeFetch(url,{method='GET',headers={},body,raw=false}={}){
+ let data=body,dataType='json';headers={...headers,Origin:'https://cas-tx.com'};
+ if(body instanceof FormData){dataType='formData';data=[];headers['Content-Type']='multipart/form-data';for(const [key,value]of body.entries()){if(value instanceof Blob){const encoded=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(value);});data.push({key,value:encoded,type:'base64File',contentType:value.type,fileName:value.name||'attachment'});}else data.push({key,value,type:'string'});}}
+ const response=await CapacitorHttp.request({url,method,headers,data,dataType,responseType:raw?'blob':'json',connectTimeout:30000,readTimeout:120000});
+ const ok=response.status>=200&&response.status<300;
+ return {ok,status:response.status,json:async()=>typeof response.data==='string'?JSON.parse(response.data):response.data,blob:async()=>new Blob([Uint8Array.from(atob(response.data),c=>c.charCodeAt(0))],{type:response.headers['Content-Type']||response.headers['content-type']||'application/octet-stream'})};
+}

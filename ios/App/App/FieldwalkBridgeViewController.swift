@@ -13,15 +13,17 @@ class FieldwalkBridgeViewController: CAPBridgeViewController {
     }
     #if DEBUG
     private func runAcceptanceWhenReady(attempt: Int) {
-        guard attempt < 100 else { return }
+        guard attempt < 200 else {
+            writeAcceptanceResult(["passed": false, "error": "Application did not reach ready state in 50 seconds"])
+            return
+        }
         webView?.evaluateJavaScript("!!document.querySelector('.page-heading')") { [weak self] result, _ in
             guard let self = self else { return }
             if (result as? Bool) != true {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.runAcceptanceWhenReady(attempt: attempt + 1) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { self.runAcceptanceWhenReady(attempt: attempt + 1) }
                 return
             }
             let script = #"""
-            (async () => {
               const native = await import(new URL('native.js', document.baseURI).href);
               const app = await import(new URL('app.js', document.baseURI).href);
               const result = { platform: 'ios-simulator', passed: false, checks: [] };
@@ -53,13 +55,42 @@ class FieldwalkBridgeViewController: CAPBridgeViewController {
                 if (pdf.size < 1000) throw Error('PDF report is empty');
                 await native.nativeWriteBlob('ios-report-fixture', pdf);
                 result.checks.push('native PDF generation');
+                if (cloudInvite) {
+                  const cloud = await import(new URL('cloud.js', document.baseURI).href);
+                  const storage = await import(new URL('storage.js', document.baseURI).href);
+                  const password = crypto.randomUUID() + '-acceptance', email = `ios-${crypto.randomUUID()}@example.invalid`;
+                  let created = false;
+                  try {
+                    await cloud.signUp('iOS acceptance', email, password, cloudInvite); created = true;
+                    const c = document.createElement('canvas'); c.width = 80; c.height = 80; c.getContext('2d').fillRect(0, 0, 80, 80);
+                    const blob = await new Promise(r => c.toBlob(r, 'image/png')), fileId = storage.id();
+                    await storage.put('files', fileId, blob);
+                    walk.media.push({id: storage.id(), fileId, name:'ios-qa.png', type:'photo', date:new Date().toISOString(), caption:'Synthetic acceptance image'});
+                    await cloud.backupNow(state); await cloud.signOut(); await cloud.signIn(email, password);
+                    await cloud.restoreCloud(app.restoreBackup);
+                    result.checks.push('native HTTPS account, session, original upload, backup and restore');
+                  } finally { if(created) await cloud.deleteAccount(password); }
+                }
                 result.passed = true;
               } catch (e) { result.error = e.message; }
-              await native.nativeWriteBlob('acceptance-result', new Blob([JSON.stringify(result)], { type: 'application/json' }));
-            })();
+              return result;
             """#
-            self.webView?.evaluateJavaScript(script)
+            let args = ProcessInfo.processInfo.arguments
+            let inviteIndex = args.firstIndex(of: "--fieldwalk-cloud-invite")
+            let invite = inviteIndex.flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } ?? ""
+            self.webView?.callAsyncJavaScript(script, arguments: ["cloudInvite": invite], in: nil, contentWorld: .page) { [weak self] response in
+                switch response {
+                case .success(let value): self?.writeAcceptanceResult(value as? [String: Any] ?? ["passed": false, "error": "No result returned"])
+                case .failure(let error): self?.writeAcceptanceResult(["passed": false, "error": error.localizedDescription])
+                }
+            }
         }
+    }
+    private func writeAcceptanceResult(_ result: [String: Any]) {
+        do {
+            let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("acceptance-result.json")
+            try JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys]).write(to: url, options: .atomic)
+        } catch { NSLog("Fieldwalk acceptance could not write result: %@", error.localizedDescription) }
     }
     #endif
 }
