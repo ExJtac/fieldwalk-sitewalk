@@ -1,0 +1,48 @@
+name: SiteWalk unsigned iOS release
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Tested application commit to archive
+        required: true
+        default: 89b8feb05dafe1ced26939058c1e762bc414974a
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Select Xcode 26
+        run: |
+          XCODE_PATH=$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | sort | tail -1)
+          test -n "$XCODE_PATH"
+          sudo xcode-select -s "$XCODE_PATH/Contents/Developer"
+          xcodebuild -version
+      - run: npm ci && npx cap sync ios
+      - name: Archive unsigned device release
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath build/SiteWalk.xcarchive CODE_SIGNING_ALLOWED=NO archive | tee build-ios-release.log
+          test -d build/SiteWalk.xcarchive/Products/Applications/App.app
+          git rev-parse HEAD > build/SOURCE_COMMIT
+          tar -czf SiteWalk-ios-unsigned-device-archive.tar.gz -C build SiteWalk.xcarchive SOURCE_COMMIT
+          shasum -a 256 SiteWalk-ios-unsigned-device-archive.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SiteWalk-ios-unsigned-device-archive
+          path: |
+            SiteWalk-ios-unsigned-device-archive.tar.gz
+            SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-release-build-log
+          path: build-ios-release.log
