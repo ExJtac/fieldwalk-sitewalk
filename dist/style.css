@@ -10,7 +10,7 @@
 .editor-toolbar .tool-group{max-width:100%;flex-wrap:wrap}
 @media(max-width:760px){.sidebar{box-shadow:none}.menu-open .sidebar{box-shadow:20px 0 60px #26342630}}
 
-.release-notice{padding:8px 16px;background:#e8efcf;color:#324129;text-align:center;font-size:12px;font-weight:600}@media print{.release-notice{display:none}}
+.release-notice{margin-left:246px;padding:8px 16px;background:#e8efcf;color:#324129;text-align:center;font-size:12px;font-weight:600}@media(max-width:760px){.release-notice{margin-left:0}}@media print{.release-notice{display:none}}
 
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}.sidebar{top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px)}.topbar{top:env(safe-area-inset-top,0px)}@media print{body{padding:0}}
 
