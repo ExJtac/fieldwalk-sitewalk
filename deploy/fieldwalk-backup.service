@@ -1,0 +1,14 @@
+[Unit]
+Description=Encrypted Fieldwalk backup
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/fieldwalk/current
+EnvironmentFile=/etc/fieldwalk/app.env
+EnvironmentFile=/etc/fieldwalk/backup.env
+ExecStart=/opt/fieldwalk/current/deploy/backup.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/fieldwalk /var/backups/fieldwalk

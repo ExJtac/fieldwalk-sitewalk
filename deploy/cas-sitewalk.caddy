@@ -1,0 +1,10 @@
+@sitewalkRoot path_regexp sitewalkRoot ^/(?:Sitewalk|sitewalk)$
+redir @sitewalkRoot /Sitewalk/ 308
+@sitewalkLower path_regexp sitewalkLower ^/sitewalk/(.*)$
+redir @sitewalkLower /Sitewalk/{re.sitewalkLower.1} 308
+handle /Sitewalk/* {
+    uri strip_prefix /Sitewalk
+    reverse_proxy 127.0.0.1:4338
+    header Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
+    header X-Robots-Tag "noindex, nofollow"
+}
