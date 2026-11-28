@@ -1,4 +1,4 @@
-# Fieldwalk operations
+# SiteWalk operations
 
 Run one Node 22.16+ process per DATA_DIR. The service binds to loopback only. Use an HTTPS reverse proxy and configure APP_ORIGIN to the exact public origin, BASE_PATH to the cookie scope (for CAS-TX: `/Sitewalk`), and TRUST_PROXY=1 only behind the configured local proxy. The proxy strips `/Sitewalk` before forwarding to the service. Static relative URLs and the service worker remain scoped to `/Sitewalk/` in the browser.
 
@@ -19,9 +19,9 @@ Encryption and authenticated decryption stream from disk; reserve temporary disk
 1. Run `npm ci`, `npm run prepare`, `npm run check`, `npm test`, browser tests and native checks applicable to the release.
 2. Package tracked source plus `dist` without `.data`, `.env`, logs, test output or signing keys.
 3. Stage the new release, install production dependencies without lifecycle scripts (`dist` is already prepared), and validate configuration.
-4. Back up data; update the release symlink and restart only the Fieldwalk service. Caddy changes must be validated before reload.
+4. Back up data; update the release symlink and restart only the SiteWalk service. Caddy changes must be validated before reload.
 5. Verify `/Sitewalk/`, `/Sitewalk/api/health`, original file authorization and existing CAS-TX/Bidlark routes.
-6. Roll back by restoring the prior release symlink and restarting Fieldwalk. Do not roll back the data directory unless recovery is explicitly intended and tested.
+6. Roll back by restoring the prior release symlink and restarting SiteWalk. Do not roll back the data directory unless recovery is explicitly intended and tested.
 
 ## Monitoring
 
@@ -31,7 +31,7 @@ Watch process health, HTTP error rate, free disk, staging files and backup failu
 
 The isolated service is `fieldwalk` on loopback port 4338. Releases are under `/opt/fieldwalk/releases`, `current` is the active symlink, live data is `/var/lib/fieldwalk`, and root-only configuration is in `/etc/fieldwalk`. The scoped Caddy import is `/etc/caddy/cas-sitewalk.caddy`. Do not change sibling services.
 
-`fieldwalk-backup.timer` creates encrypted archives daily around 08:15 UTC. A restricted SSH key can read only the latest encrypted archive, never an interactive shell or arbitrary files. The private repository's **Fieldwalk off-host backup** workflow copies that ciphertext at 09:00 UTC and retains it as an Actions artifact for six days. It rejects a source archive more than 12 hours old. The encryption key is absent from GitHub; keep the owner-only key copy separate from the archives. Local retention is pruned conservatively so operator copies remain within the published seven-day maximum.
+`fieldwalk-backup.timer` creates encrypted archives daily around 08:15 UTC. A restricted SSH key can read only the latest encrypted archive, never an interactive shell or arbitrary files. The private repository's **SiteWalk off-host backup** workflow copies that ciphertext at 09:00 UTC and retains it as an Actions artifact for six days. It rejects a source archive more than 12 hours old. The encryption key is absent from GitHub; keep the owner-only key copy separate from the archives. Local retention is pruned conservatively so operator copies remain within the published seven-day maximum.
 
 On this Mac, `.data/operator/app.env` contains the private registration invitation (`REGISTRATION_TOKEN`), and `.data/operator/backup.env` contains the recovery key. Both are ignored by Git and readable only by the owner. Do not share these files publicly. The backup export SSH key in that directory is restricted to ciphertext export on the server. To revoke CI export, remove only its `fieldwalk-ci-encrypted-backup` line from root's authorized_keys and delete the corresponding repository secret.
 

@@ -1,6 +1,6 @@
 {
-  "appId": "com.fieldwalk.app",
-  "appName": "Fieldwalk",
+  "appId": "com.castx.sitewalk",
+  "appName": "SiteWalk",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

@@ -1,4 +1,4 @@
-# Production acceptance — Fieldwalk / CAS-TX Sitewalk
+# Production acceptance — SiteWalk / CAS-TX Sitewalk
 
 Status: deployed release candidate. Automated browser/Android and backup checks have passed; iPhone and iPad simulator acceptance has passed and physical/store gates remain open. See VALIDATION.md.
 
@@ -15,12 +15,14 @@ Excluded from this release: team collaboration, billing, AI transcription, measu
 - [x] Core domain and storage tests, including invalid imports, atomicity, backup integrity and cross-project isolation.
 - [x] Server authentication, CSRF, session expiry, user isolation, upload validation, quotas and concurrency tests.
 - [x] Desktop workflow through real PDF upload, markup, note, photo/video/audio, export, restore, reload and offline restart.
-- [ ] Phone and tablet responsive layout with no blocked controls or unintended horizontal overflow.
-- [ ] iOS simulator build and workflow; physical iPhone/iPad capture, permissions, playback, stylus and share tests.
-- [ ] Android debug/release build and emulator workflow; physical Android phone/tablet capture, permissions and shares.
-- [ ] Recording interrupted by backgrounding/lock/permission revocation; recovery behavior verified and clearly communicated.
-- [ ] Native durable storage and updates retain prior data; no regression from browser/native path differences.
-- [ ] CAS-TX /Sitewalk HTTPS deployment, route isolation, backup/rollback, production headers and existing-route smoke tests.
+- [x] Phone and tablet browser/emulator layout, native iPhone/iPad safe areas and navigation reviewed.
+- [x] iOS simulator build and native storage/drawing/PDF/remote-backup workflow on iPhone and iPad.
+- [x] Android debug/release build, emulator workflow, native camera/video and PDF sharing.
+- [x] Browser interrupted-recording recovery and Android background stop/save.
+- [x] Native original persistence and Android activity recreation.
+- [ ] Physical iPhone/iPad and Android phone/tablet capture, permissions, stylus and destination-specific sharing.
+- [ ] Physical lock/call/permission-revocation interruption checks and signed upgrade/data-retention checks.
+- [ ] CAS-TX deployment and rollback rehearsal final record.
 - [x] Restore from a server backup on a clean installation.
 - [ ] Store identity, signing, artwork, privacy/support details and owner accounts confirmed.
 

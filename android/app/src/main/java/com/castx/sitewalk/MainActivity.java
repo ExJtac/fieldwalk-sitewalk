@@ -1,4 +1,4 @@
-package com.fieldwalk.app;
+package com.castx.sitewalk;
 
 import com.getcapacitor.BridgeActivity;
 

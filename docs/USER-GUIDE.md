@@ -1,4 +1,4 @@
-# Using Fieldwalk
+# Using SiteWalk
 
 Open https://cas-tx.com/Sitewalk/ on a desktop, phone or tablet. This is a release candidate: use sample information until the physical-device acceptance checklist is complete. The Riverside project and drawing are demonstration content, not construction documents.
 

@@ -1,8 +1,8 @@
-# Fieldwalk — construction site walks
+# SiteWalk — construction site walks
 
 Standalone solo site-walk application for desktop browsers, phones and tablets, with Capacitor iOS and Android projects. CAS-TX demo target: **https://cas-tx.com/Sitewalk/**. Bidlark integration is a later phase; this project does not use Bidlark services or customer data.
 
-**Release status: acceptance in progress.** See [production acceptance](docs/RELEASE-ACCEPTANCE.md) and [operations](docs/OPERATIONS.md). A working demo, passing automated tests or a generated app package alone does not mean every release gate has passed.
+**Release status: deployed release candidate; physical-device and store-signing gates remain open.** See [production acceptance](docs/RELEASE-ACCEPTANCE.md) and [operations](docs/OPERATIONS.md). A working demo, passing automated tests or a generated app package alone does not mean every release gate has passed.
 
 ## Run
 
@@ -45,7 +45,7 @@ Chromium capture tests use synthetic camera/microphone devices. The Android inst
 
 ## Native builds
 
-`npx cap open ios` or `npx cap open android`. Capacitor 8 requires Xcode 26 for iOS. The app targets iOS/iPadOS 16 or later. Android uses SDK 36 and Java 21; keep Android System WebView updated. PDF.js uses its compatibility build for older browsers. Application ID is currently `com.fieldwalk.app`; confirm final ownership and store identity before signing. No App Store or Play Store publication is implied by a simulator/debug build.
+`npx cap open ios` or `npx cap open android`. Capacitor 8 requires Xcode 26 for iOS. The app targets iOS/iPadOS 16 or later. Android uses SDK 36 and Java 21; keep Android System WebView updated. PDF.js uses its compatibility build for older browsers. Application ID is currently `com.castx.sitewalk`; confirm final ownership and store identity before signing. No App Store or Play Store publication is implied by a simulator/debug build.
 
 Web exports use browser downloads. Native exports use private cache files and the share sheet. Native camera results and original files are stored privately. Generated web assets are copied with `npm run native:sync` before each native build; native assets are bundled rather than relying on a web service worker.
 

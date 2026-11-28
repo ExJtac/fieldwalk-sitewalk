@@ -1,6 +1,6 @@
 # Native release package — owner review pending
 
-Working name: Fieldwalk. Current application identifier: `com.fieldwalk.app`. Confirm the final name, legal publisher, identifier ownership and support contact before signing an initial store release. This identifier is provisional and has not been reserved in either store.
+Owner-confirmed name: **SiteWalk**. Publisher: **CAS Solutions**. This phase builds and tests unsigned packages first, as requested. Application identifier: `com.castx.sitewalk`, using the existing CAS-TX domain; it has not yet been reserved in either store. Confirm store registration and support contact before signing.
 
 The repository contains native iOS/iPadOS and Android projects, app icons, camera/microphone/photo purpose strings, an iOS privacy manifest, offline web assets, a public privacy page and automated build/acceptance workflows. Android produces a debug APK for emulator testing and an unsigned release AAB. iOS CI builds an unsigned simulator app; it is not an installable App Store/TestFlight IPA.
 
@@ -8,7 +8,7 @@ The repository contains native iOS/iPadOS and Android projects, app icons, camer
 
 - Apple Developer/App Store Connect membership, team and bundle registration; distribution signing/provisioning; signed device build, TestFlight testing and store submission.
 - Google Play Console developer identity, application registration and app signing/upload key; internal/closed testing as applicable and store submission.
-- Final application name, company/publisher name, support contact, app category, age/content ratings, store screenshots and description.
+- Name and publisher are confirmed. Review support contact, app category, age/content ratings, store screenshots and description.
 - Privacy disclosures based on the actual final hosting/account setup. Current functionality can upload account name/email, notes, drawings, photos, audio and video to the private backup server when enabled. No advertising, analytics or AI service is integrated.
 - Complete the physical-device acceptance record and independent backup/restore checks before removing the preview label.
 
