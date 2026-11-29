@@ -18,6 +18,8 @@ Photo opens a live camera or upload choice in the browser and the device camera 
 
 In Media, review playback, add captions and download/share originals. A caption can hold room, floor, equipment tag or other context. Files are retained separately from drawings and notes. Supported uploads are JPG/PNG/WebP photographs; MP4/MOV/WebM/Ogg video; M4A/MP3/WAV/Ogg/WebM audio. Drawing files are limited to 150 MB and individual media to 300 MB. Recordings stop at approximately 250 MB. Smaller clips are easier to review and back up.
 
+After stopping audio, wait for Saving… to finish before switching projects or finishing the walk. The recording controls remain disabled while the original file is being stored.
+
 ## Drawings and handwritten notes
 
 Upload a multi-page PDF, JPG, PNG or WebP under Drawings. Choose a sheet/page. Use the pen, highlight, rectangle, arrow or text tool; choose an ink color and use Undo to remove the last mark. Markup is kept separately from the original. Choose Scroll to move around the drawing, and Zoom for detail. Save image exports the currently marked-up sheet as PNG.

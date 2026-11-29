@@ -34,3 +34,5 @@ body::before,body::after{content:'';position:fixed;left:0;right:0;background:var
 @media(max-width:360px){main{padding-inline:12px}.breadcrumb button[data-view=project]{max-width:88px}.capture-actions{grid-template-columns:repeat(2,1fr)}.workspace-summary{gap:12px}.review-attention button{font-size:12px}}
 @media print{.visit-guide,.resume-panel,.nav-scrim,.drawer-close{display:none!important}}
 .breadcrumb button{display:block;flex-shrink:0}.breadcrumb button[data-view=project]{flex-shrink:1}
+
+.record-strip.saving .live-dot{animation:none;background:#8b7b45}
