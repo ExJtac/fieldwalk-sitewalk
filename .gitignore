@@ -15,3 +15,14 @@ ios-evidence/
 releases/
 
 tmp/
+
+# Private operator configuration, recovery archives and signing material
+.env.*
+*.fwbackup
+*.sqlite
+*.sqlite-*
+*.pem
+*.key
+*.p8
+*.p12
+*.mobileprovision

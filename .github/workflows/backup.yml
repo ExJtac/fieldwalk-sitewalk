@@ -10,6 +10,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   encrypted-copy:
+    # Operational data must never become a public Actions artifact.
+    if: ${{ github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

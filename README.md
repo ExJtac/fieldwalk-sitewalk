@@ -70,3 +70,11 @@ Keep future Bidlark authentication/billing outside the field-capture core. Stabl
 Keep independent backups. Browser data may be cleared or evicted, and uninstalling a native app removes its private local files. Remote backups are optional and must be configured and verified. Default limits: 150 MB/drawing, 300 MB/media file, 2 GiB/remote account. Portable JSON backup/restore uses memory proportional to the workspace and is unsuitable for very large media collections. Retained originals can be exported individually, and the operator backup streams encryption from disk.
 
 Fonts are locally bundled (SIL Open Font License); PDF.js licenses are under `dist/vendor`. No third-party analytics, advertising or AI service is used. See [data handling](dist/privacy.html).
+
+## License and repository policy
+
+SiteWalk application code is open source under the [MIT License](docs/LICENSE), copyright 2026 CAS Solutions. Bundled third-party dependencies, PDF.js, fonts and other vendor assets retain their own licenses and notices. The CAS Solutions name and branding are not a grant of trademark rights. The npm `private` flag prevents accidental registry publishing; it does not restrict the source license.
+
+James’s standing instruction (2026-11-28): keep the latest intended SiteWalk source committed and pushed to the public `ExJtac/fieldwalk-sitewalk` repository. Keep Bidlark private and separate; never include its proprietary code, credentials or customer data here. Keep operational backups, account data, uploads, signing material, logs and generated native packages out of source control. The `dist` directory contains the authored web application and reproducible bundled web dependencies needed by the deployed app; it is not a native build-output folder.
+
+Use this single checkout and its branches. Do not create extra checkouts, per-task reports or root-level files. Put new source/tests in their feature folders and documentation under `docs/`; use a temporary folder outside the repository for task outputs and remove only outputs created by that task. Obtain James’s permission before deleting existing files. Verify `git status --porcelain` before finishing. Preserve honest release and test status; the physical-device and signing gates above remain open.
