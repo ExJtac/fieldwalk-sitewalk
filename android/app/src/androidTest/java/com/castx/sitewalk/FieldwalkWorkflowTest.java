@@ -17,6 +17,13 @@ public class FieldwalkWorkflowTest {
  @Rule public GrantPermissionRule permissions=GrantPermissionRule.grant(Manifest.permission.CAMERA,Manifest.permission.RECORD_AUDIO);
  private String eval(ActivityScenario<MainActivity> scenario,String js)throws Exception{CountDownLatch latch=new CountDownLatch(1);AtomicReference<String> result=new AtomicReference<>();scenario.onActivity(a->a.getBridge().getWebView().evaluateJavascript(js,r->{result.set(r);latch.countDown();}));assertTrue("JavaScript callback timed out",latch.await(10,TimeUnit.SECONDS));return result.get();}
  private String until(ActivityScenario<MainActivity> s,String expression,String expected)throws Exception{String value="";long end=System.currentTimeMillis()+30000;while(System.currentTimeMillis()<end){value=eval(s,expression);if(value!=null&&value.contains(expected))return value;Thread.sleep(200);}fail("Timed out waiting for "+expected+": "+value);return value;}
+ @Test public void pendingCaptureCancelsBeforeNativeRecording()throws Exception{
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   until(scenario,"document.body.innerText","Projects");
+   eval(scenario,"window.__pendingCapture='pending';(async()=>{const app=await import(new URL('./app.js',document.baseURI).href);const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);let release,stopped=false;try{navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>release=()=>resolve({getTracks:()=>[{stop(){stopped=true;}}]}));const pending=app.action('audio');for(let i=0;i<100&&!release;i++)await new Promise(r=>setTimeout(r,100));if(!release)throw Error('Permission request did not begin');await app.action('audio');release();await pending;if(!stopped)throw Error('Late capture tracks were not stopped');if(document.querySelector('.capture-actions [data-action=audio]')?.textContent.trim()!=='Audio')await app.navigate('overview');if(document.querySelector('.capture-actions [data-action=audio]')?.textContent.trim()!=='Audio')throw Error('Capture control did not reset');window.__pendingCapture='native-pending-capture-passed';}finally{navigator.mediaDevices.getUserMedia=original;}})().catch(e=>window.__pendingCapture='ERROR: '+e.message);");
+   until(scenario,"window.__pendingCapture","native-pending-capture-passed");
+  }
+ }
  @Test public void nativeProjectWorkflow()throws Exception{
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    until(scenario,"document.body.innerText","Projects");

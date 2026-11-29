@@ -17,10 +17,10 @@ Open http://localhost:4175. Node 22.16+ is required. For optional private remote
 
 ## Features
 
-- Project dashboard with name/location search, sorting and unfinished-visit shortcuts; separate project details and searchable walk lists; independent project/walk creation, editing, status filters and recoverable project/walk/item archives.
+- Project dashboard with name/location search, sorting and unfinished-visit shortcuts; separate project details and searchable walk lists; independent project/walk creation, editing, status filters, paged large-workspace lists and recoverable project/walk/item archives.
 - Optional drawing reuse between visits with independent markups, exact activity links, and a finish-review screen that keeps unresolved findings and checklist items visible. Phone navigation includes wrapping section controls and a dismissible keyboard-accessible menu.
 - Live web photo/video capture; native photo capture and mobile video camera picker; existing-media import, captions, playback and original downloads.
-- Audio recording, pause/resume, incremental durable recording chunks, interruption recovery and a 250 MB automatic segment limit. Foreground recording stops and saves on backgrounding. Continuous background recording is not supported.
+- Audio recording, pause/resume, incremental durable recording chunks, interruption recovery and a 250 MB automatic segment limit. Foreground recording stops and saves on backgrounding. Pending permission requests can be cancelled; late camera/microphone streams are released. Failed recording-save recovery does not duplicate an already saved clip. Continuous background recording is not supported.
 - Multi-page PDF and image drawings, zoom, per-sheet ink, highlighting, rectangles, arrows, text, undo, drawing-linked observation pins and marked-up PNG exports.
 - Typed and handwritten notebook pages.
 - Punch lists with status, priority, location, trade, due date and attached-media references.

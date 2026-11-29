@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import AxeBuilder from '@axe-core/playwright';
 const state=page=>page.evaluate(async()=>{const s=await import('./storage.js');return s.get('data','state');});
 async function createProject(page,name='Westside Renovation'){
  await page.getByRole('button',{name:'New project',exact:true}).click();
@@ -8,6 +9,47 @@ async function createProject(page,name='Westside Renovation'){
 }
 async function startWalk(page,name){await page.locator('.heading-actions').getByRole('button',{name:'Start site walk',exact:true}).click();await page.getByLabel('Walk name',{exact:true}).fill(name);await page.getByRole('dialog').getByRole('button',{name:'Start walk',exact:true}).click();await expect(page.getByRole('heading',{name,exact:true})).toBeVisible();}
 async function backToProject(page){await page.locator('.breadcrumb [data-view=project]').click();}
+test('unsaved notes survive navigation and can retry after storage pressure clears',async({page})=>{
+ await page.goto('./');await createProject(page,'Recovery project');await startWalk(page,'Recovery visit');await page.getByRole('button',{name:'Add note',exact:true}).click();await expect(page.getByLabel('Typed field notes',{exact:true})).toBeVisible();
+ await page.evaluate(()=>{window.failSaves=true;const original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(window.failSaves&&this.name==='data'&&key==='state')throw new DOMException('Synthetic full storage','QuotaExceededError');return original.call(this,value,key);};});
+ await page.getByLabel('Typed field notes',{exact:true}).fill('Keep these field details until storage is available.');await expect(page.getByRole('button',{name:'Retry save',exact:true})).toBeVisible();
+ const stored=await state(page);expect(stored.projects.find(p=>p.id===stored.selected).walks[0].notes[0].text).toBe('');
+ expect(await page.evaluate(()=>{const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);return event.defaultPrevented;})).toBe(true);
+ await page.locator('.section-tabs').getByRole('button',{name:'Overview',exact:true}).click();await page.locator('.section-tabs').getByRole('button',{name:'Notebook',exact:true}).click();await expect(page.getByLabel('Typed field notes',{exact:true})).toHaveValue('Keep these field details until storage is available.');
+ await page.evaluate(()=>window.failSaves=false);await page.getByRole('button',{name:'Retry save',exact:true}).click();await expect(page.locator('#save-label')).toHaveText('Saved on this device');await expect(page.getByRole('button',{name:'Retry save',exact:true})).toHaveCount(0);
+ expect(await page.evaluate(()=>{const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);return event.defaultPrevented;})).toBe(false);
+ await page.reload();await page.getByRole('button',{name:'Continue walk',exact:true}).click();await page.locator('.section-tabs').getByRole('button',{name:'Notebook',exact:true}).click();await expect(page.getByLabel('Typed field notes',{exact:true})).toHaveValue('Keep these field details until storage is available.');
+});
+test('project and walk screens expose accessible names, structure and contrast',async({page})=>{
+ test.setTimeout(120000);
+ const audit=async name=>{const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();expect.soft(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,reason:n.failureSummary}))})),name).toEqual([]);};
+ await page.goto('./');await expect(page.getByRole('heading',{name:'Projects',exact:true})).toBeVisible();await audit('Projects');
+ await page.getByRole('button',{name:'New project',exact:true}).click();await audit('New project dialog');await page.keyboard.press('Escape');
+ await createProject(page,'Accessible project');await audit('Project details');await startWalk(page,'Accessible walk');await audit('Walk overview');
+ await page.getByRole('button',{name:'Add note',exact:true}).click();await expect(page.getByLabel('Typed field notes',{exact:true})).toBeVisible();await audit('Notebook');
+ for(const name of ['Drawings','Media','Findings','Checklist','Report']){await page.locator('.section-tabs').getByRole('button',{name:name==='Media'?/^Media/:name,exact:true}).click();await audit(name);}
+ await page.getByRole('button',{name:'Finish walk',exact:true}).click();await audit('Finish review');
+});
+test('large workspaces page projects and visits while search and filters cover all records',async({page})=>{
+ await page.goto('./');await expect(page.getByRole('heading',{name:'Projects',exact:true})).toBeVisible();
+ await page.evaluate(async()=>{
+  const storage=await import('./storage.js'),state=await storage.get('data','state');
+  state.projects=Array.from({length:125},(_,i)=>{
+   const walks=Array.from({length:i===124?65:2},(_,j)=>({id:crypto.randomUUID(),name:`Visit ${String(j+1).padStart(3,'0')}`,date:new Date(2026,0,j+1).toISOString(),status:j%2?'complete':'active',archived:j>=60,notes:Array.from({length:20},(_,n)=>({id:crypto.randomUUID(),title:`Field note ${n+1}`,text:'Synthetic inspection details for large-workspace acceptance. '.repeat(4),strokes:[],date:'2026-01-01T12:00:00Z'})),drawings:[],media:[],issues:[],checklists:[]}));
+   return {id:crypto.randomUUID(),name:`Job ${String(i).padStart(3,'0')}`,location:'Synthetic test site',archived:i<5,walks,selectedWalk:walks[0].id};
+  });state.selected=state.projects.at(-1).id;await storage.put('data','state',state);
+ });
+ await page.reload();await expect(page.locator('.project-card')).toHaveCount(24);await expect(page.locator('#workspace-result-count')).toContainText('120 projects');
+ await page.getByRole('button',{name:'Next projects',exact:true}).click();await expect(page.locator('#workspace-result-count')).toContainText('Showing 25–48');await expect(page.locator('#workspace-result-count')).toBeFocused();
+ await page.getByLabel('Search projects',{exact:true}).fill('Job 124');await expect(page.locator('.project-card')).toHaveCount(1);await expect(page.getByRole('navigation',{name:'Project pages',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Open project',exact:true}).click();await expect(page.locator('.project-walk-row')).toHaveCount(20);await expect(page.locator('#workspace-result-count')).toContainText('60 walks');
+ await page.getByRole('button',{name:'Next walks',exact:true}).click();await expect(page.locator('#workspace-result-count')).toContainText('Showing 21–40');
+ await page.getByLabel('Search site walks',{exact:true}).fill('Visit 001');await expect(page.locator('.project-walk-row')).toHaveCount(1);await page.getByRole('button',{name:'Open walk',exact:true}).click();await expect(page.getByRole('heading',{name:'Visit 001',exact:true})).toBeVisible();
+ await backToProject(page);await page.getByLabel('Search site walks',{exact:true}).fill('Visit 065');await expect(page.locator('.project-walk-row')).toHaveCount(0);
+ await page.getByRole('button',{name:'Archived',exact:true}).click();await expect(page.getByRole('button',{name:'Archived',exact:true})).toBeFocused();await expect(page.locator('.project-walk-row')).toHaveCount(1);
+ await page.getByRole('button',{name:'Restore walk',exact:true}).click();await expect(page.locator('.project-walk-row')).toHaveCount(1);await expect(page.getByRole('button',{name:'Open walk',exact:true})).toBeVisible();
+ await page.getByLabel('Search site walks',{exact:true}).fill('');await expect(page.locator('.project-walk-row')).toHaveCount(20);await expect(page.locator('#workspace-result-count')).toContainText('61 walks');
+});
 test('X, Cancel and Escape dismiss required forms without creating records or validating',async({page})=>{
  await page.goto('./');await expect(page.getByRole('heading',{name:'Projects',exact:true})).toBeVisible();const before=await state(page);
  await page.evaluate(()=>{window.invalidEvents=0;document.addEventListener('invalid',()=>window.invalidEvents++,true);});

@@ -4,6 +4,63 @@ import {PDFDocument} from 'pdf-lib';
 async function enterWalk(page){if(await page.locator('#project-query').isVisible()){await page.getByRole('button',{name:'Open project',exact:true}).first().click();await page.getByRole('button',{name:'Open walk',exact:true}).first().click();}}
 async function openSample(page){await page.goto('./');await enterWalk(page);}
 const selectTab=async(page,name)=>{await enterWalk(page);return page.locator('.section-tabs').getByRole('button',{name:name==='Media'?/^Media/:name,exact:true}).click();};
+async function delayCapturePermission(page){
+ await page.evaluate(()=>{
+  window.captureTracks=[{readyState:'live',stop(){this.readyState='ended';}}];window.recorderStarts=0;
+  navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>{window.resolveCapturePermission=()=>resolve({getTracks:()=>window.captureTracks});});
+  window.MediaRecorder=class{static isTypeSupported(){return true;}constructor(){window.recorderStarts++;throw Error('A cancelled capture tried to start recording');}};
+ });
+}
+for(const kind of ['photo','video'])test(`closing ${kind} while permission is pending releases late tracks without changing another dialog`,async({page})=>{
+ await openSample(page);await delayCapturePermission(page);
+ await page.getByRole('button',{name:kind==='photo'?'Photo':'Video',exact:true}).click();
+ await page.getByRole('button',{name:kind==='photo'?'Open camera':'Start recording',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>!!window.resolveCapturePermission)).toBeTruthy();
+ await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+ await page.getByRole('button',{name:'Edit',exact:true}).click();
+ await page.evaluate(()=>window.resolveCapturePermission());
+ await expect.poll(()=>page.evaluate(()=>window.captureTracks.every(t=>t.readyState==='ended'))).toBeTruthy();
+ expect(await page.evaluate(()=>window.recorderStarts)).toBe(0);
+ await expect(page.getByRole('dialog',{name:'Edit site walk',exact:true})).toBeVisible();
+ await page.getByRole('dialog').getByRole('button',{name:'Cancel',exact:true}).click();
+ await expect(page.locator('.capture-actions [data-action=audio]')).toHaveText('Audio');
+});
+test('stopping audio during its permission request cancels without a recorder or saved media',async({page})=>{
+ await openSample(page);await delayCapturePermission(page);
+ await page.getByRole('button',{name:'Audio',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>!!window.resolveCapturePermission)).toBeTruthy();
+ await page.locator('.capture-actions [data-action=audio]').click();
+ await page.evaluate(()=>window.resolveCapturePermission());
+ await expect.poll(()=>page.evaluate(()=>window.captureTracks.every(t=>t.readyState==='ended'))).toBeTruthy();
+ expect(await page.evaluate(()=>window.recorderStarts)).toBe(0);
+ await expect(page.locator('.capture-actions [data-action=audio]')).toHaveText('Audio');
+ await selectTab(page,'Media');await expect(page.locator('.media-card')).toHaveCount(0);
+});
+test('denied camera and microphone permissions leave capture retry and upload available',async({page})=>{
+ await openSample(page);
+ await page.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Permission denied','NotAllowedError');};});
+ await page.getByRole('button',{name:'Audio',exact:true}).click();await expect(page.locator('#toast')).toContainText('permission was denied');await expect(page.locator('.capture-actions [data-action=audio]')).toHaveText('Audio');
+ await page.getByRole('button',{name:'Photo',exact:true}).click();await page.getByRole('button',{name:'Open camera',exact:true}).click();await expect(page.locator('#camera-status')).toContainText('Camera permission was denied');await expect(page.getByRole('button',{name:'Open camera',exact:true})).toBeEnabled();
+ const picker=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Upload photo',exact:true}).click();await(await picker).setFiles('tests/fixtures/site-photo.png');await expect(page.locator('.media-card')).toHaveCount(1);
+ await page.getByRole('button',{name:'Video',exact:true}).click();await page.getByRole('button',{name:'Start recording',exact:true}).click();await expect(page.getByRole('button',{name:'Start recording',exact:true})).toBeEnabled();await expect(page.getByRole('button',{name:'Upload existing video',exact:true})).toBeEnabled();await page.keyboard.press('Escape');
+});
+test('backgrounding while microphone permission is pending cancels late capture',async({page})=>{
+ await openSample(page);await delayCapturePermission(page);await page.getByRole('button',{name:'Audio',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>!!window.resolveCapturePermission)).toBeTruthy();
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));window.resolveCapturePermission();});
+ await expect.poll(()=>page.evaluate(()=>window.captureTracks.every(t=>t.readyState==='ended'))).toBeTruthy();expect(await page.evaluate(()=>window.recorderStarts)).toBe(0);await expect(page.locator('.capture-actions [data-action=audio]')).toHaveText('Audio');
+});
+test('recording recovery after a failed metadata save does not duplicate saved media',async({page,browserName})=>{
+ test.skip(browserName==='webkit','Synthetic microphone devices are configured for Chromium; physical Safari capture remains a device gate.');
+ await openSample(page);await page.getByRole('button',{name:'Audio',exact:true}).click();await expect(page.getByRole('button',{name:'Stop recording',exact:true})).toBeVisible();
+ await expect.poll(()=>page.evaluate(async()=>{const {incompleteCaptures}=await import('./capture.js');return (await incompleteCaptures()).some(c=>c.chunks>0);})).toBeTruthy();
+ await page.evaluate(()=>{const original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(this.name==='data'&&key==='state'){IDBObjectStore.prototype.put=original;throw new DOMException('Synthetic metadata storage failure','QuotaExceededError');}return original.call(this,value,key);};});
+ await page.getByRole('button',{name:'Stop recording',exact:true}).click();await expect(page.locator('.capture-actions [data-action=audio]')).toHaveText('Audio');await expect(page.getByRole('button',{name:'Retry save',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Retry save',exact:true}).click();await expect(page.locator('#save-label')).toHaveText('Saved on this device');
+ await page.evaluate(async()=>{const app=await import('./app.js');await app.action('recover');});await page.locator('[data-recover]').click();await expect(page.getByRole('dialog')).not.toBeVisible();
+ await selectTab(page,'Media');await expect(page.locator('.media-card')).toHaveCount(1);await expect.poll(()=>page.locator('audio').evaluate(a=>a.readyState)).toBeGreaterThan(0);
+ expect(await page.evaluate(async()=>{const {incompleteCaptures}=await import('./capture.js');return (await incompleteCaptures()).length;})).toBe(0);
+});
 async function draw(page,selector){const el=page.locator(selector);await el.scrollIntoViewIfNeeded();const r=await el.boundingBox();await page.mouse.move(r.x+r.width*.2,r.y+r.height*.2);await page.mouse.down();await page.mouse.move(r.x+r.width*.5,r.y+r.height*.3,{steps:10});await page.mouse.up();}
 test('complete field record, PDF sheets, backup, restore and offline persistence',async({page,context})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await openSample(page);await expect(page.getByRole('heading',{name:'Initial site walkthrough',exact:true})).toBeVisible();
