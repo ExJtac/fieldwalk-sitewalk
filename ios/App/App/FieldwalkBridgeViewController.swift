@@ -77,6 +77,29 @@ class FieldwalkBridgeViewController: CAPBridgeViewController {
                     result.checks.push('native HTTPS account, session, original upload, backup and restore');
                   } finally { if(created) await cloud.deleteAccount(password); }
                 }
+                const waitFor = async (check, message) => { for(let i=0;i<100;i++){if(await check())return;await new Promise(r=>setTimeout(r,100));}throw Error(message);};
+                const projectApp = await import(new URL('app.js',document.baseURI).href);
+                const projectStore = await import(new URL('storage.js',document.baseURI).href);
+                const selected = async()=>{const s=await projectStore.get('data','state');return s.projects.find(p=>p.id===s.selected);};
+                await projectApp.action('new-project');
+                document.querySelector('#modal [name=name]').value='Native workflow '+crypto.randomUUID().slice(0,8);
+                document.querySelector('#modal form').requestSubmit();
+                await waitFor(()=>!document.querySelector('#modal').open,'Project did not save');
+                if((await selected()).walks.length!==0)throw Error('Project created a phantom walk');
+                await projectApp.action('new-walk');document.querySelector('#modal [data-close-dialog]').click();
+                if(document.querySelector('#modal').open||(await selected()).walks.length)throw Error('Cancel created a walk');
+                await projectApp.action('new-walk');document.querySelector('#modal [name=name]').value='Native visit';document.querySelector('#modal form').requestSubmit();
+                await waitFor(()=>!document.querySelector('#modal').open,'Walk did not save');
+                await projectApp.navigate('projects');document.querySelector('[data-action^="resume-walk:"]').click();
+                await waitFor(()=>document.querySelector('h1')?.textContent==='Native visit','Resume opened the wrong visit');
+                await projectApp.action('finish');document.querySelector('#modal [data-cancel-dialog]').click();
+                if((await selected()).walks[0].status!=='active')throw Error('Cancel completed the walk');
+                await projectApp.action('finish');document.querySelector('#modal form').requestSubmit();
+                await waitFor(()=>!document.querySelector('#modal').open&&!!document.querySelector('.report-sheet'),'Completion report missing');
+                if((await selected()).walks[0].status!=='complete')throw Error('Completed status not persisted');
+                await projectApp.action('finish');
+                if((await selected()).walks[0].status!=='active')throw Error('Reopen failed');
+                result.checks.push('project creation, cancel, resume, finish review and reopen');
                 result.passed = true;
               } catch (e) { result.error = e.message; }
               return result;

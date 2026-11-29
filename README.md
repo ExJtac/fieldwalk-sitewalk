@@ -15,7 +15,8 @@ Open http://localhost:4175. Node 22.16+ is required. For optional private remote
 
 ## Features
 
-- Project dashboard with name/location search and sorting; separate project details and searchable walk lists; independent project/walk creation, editing, status filters and recoverable project/walk/item archives.
+- Project dashboard with name/location search, sorting and unfinished-visit shortcuts; separate project details and searchable walk lists; independent project/walk creation, editing, status filters and recoverable project/walk/item archives.
+- Optional drawing reuse between visits with independent markups, exact activity links, and a finish-review screen that keeps unresolved findings and checklist items visible. Phone navigation includes wrapping section controls and a dismissible keyboard-accessible menu.
 - Live web photo/video capture; native photo capture and mobile video camera picker; existing-media import, captions, playback and original downloads.
 - Audio recording, pause/resume, incremental durable recording chunks, interruption recovery and a 250 MB automatic segment limit. Foreground recording stops and saves on backgrounding. Continuous background recording is not supported.
 - Multi-page PDF and image drawings, zoom, per-sheet ink, highlighting, rectangles, arrows, text, undo, drawing-linked observation pins and marked-up PNG exports.
@@ -37,7 +38,7 @@ npm run prepare                 # Bundle native/report/validation modules, fonts
 npm run check
 npm test                        # Workflow, storage conflicts, authentication/isolation, encrypted recovery
 npx playwright install chromium webkit
-npx playwright test             # Actual PDF, ink, observations, media, report, restore, offline, responsive tests
+npx playwright test             # Desktop, phone/tablet Chromium and WebKit; outputs in the system temp folder
 npm run native:sync
 ```
 
@@ -53,6 +54,7 @@ Web exports use browser downloads. Native exports use private cache files and th
 
 - `dist/app.js`: shell and workflow orchestration.
 - `dist/projects.js`: project dashboard, project details and walk lists.
+- `dist/walk-workflow.js`: visit summaries, finish review and drawing reuse.
 - `dist/field-features.js`: observations, checklists and search.
 - `dist/storage.js`: device persistence, atomic restore and stale-tab conflict control.
 - `dist/capture.js`: durable recording lifecycle and recovery.
