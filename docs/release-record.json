@@ -1,66 +1,76 @@
 {
   "name": "SiteWalk",
   "publisher": "CAS Solutions",
-  "release": "0.2.0-rc4",
+  "release": "0.2.0-rc5",
   "status": "unsigned release candidate",
   "applicationId": "com.castx.sitewalk",
-  "applicationCommit": "9839dcfd7a8c88b81997903314fabf2ed44b86ee",
+  "applicationCommit": "87ab4a701c7648e2c58fd59c2251a1cade91174e",
   "demo": "https://cas-tx.com/Sitewalk/",
   "changes": [
-    "Resume active visits directly from Projects",
-    "Reuse drawing originals with independent visit markup",
-    "Review open findings and checklists before completing a walk",
-    "Open exact activity records and reopen completed visits",
-    "Accessible mobile drawer, visible tabs, touch controls and long-name handling",
-    "Explicit recording save progress and retryable storage failures",
-    "X/Cancel/Escape dismiss required forms without submission"
+    "Cancel pending camera/microphone capture safely and release late streams",
+    "Keep slow photo saves in their original walk without closing a newer dialog",
+    "Retry failed note saves while preserving edits and warning before leaving",
+    "Recover recordings without duplicate clips after a failed metadata save",
+    "Page large project and visit lists while searching and filtering every record",
+    "Improve secondary-text contrast, label size and pagination keyboard focus",
+    "Avoid remote session requests when already offline",
+    "Retain prior project management, visit review, drawing reuse and X/Cancel/Escape fixes"
   ],
-  "browserAcceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46232898047",
-  "nativeAcceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46232898047",
-  "unsignedIosArchiveRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46232898549",
+  "browserAcceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46238431773",
+  "nativeAcceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46238431773",
+  "unsignedIosArchiveRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46238454248",
   "verified": {
     "coreTests": 22,
-    "ciBrowserPassed": 51,
-    "ciBrowserIntentionallySkipped": 4,
-    "deployedBrowserPassed": 22,
-    "androidInstrumentationPassed": 3,
+    "ciBrowserPassed": 102,
+    "ciBrowserIntentionallySkipped": 8,
+    "deployedBrowserPassed": 44,
+    "androidInstrumentationPassed": 4,
     "iphoneSimulator": true,
     "ipadSimulator": true,
     "nativeHttpsBackupRestore": true,
     "unsignedIosDeviceReleaseBuild": true,
     "exactDeployedAssets": true,
     "siblingRoutesUnchanged": true,
-    "androidPhoneInstrumentationPassed": 3,
-    "androidTabletInstrumentationPassed": 3
+    "androidPhoneInstrumentationPassed": 4,
+    "androidTabletInstrumentationPassed": 4,
+    "ciBrowserFailures": 0,
+    "ciBrowserFlaky": 0,
+    "siblingRoutesHealthy": true,
+    "pdfExportPagesVisuallyReviewed": 5,
+    "largeWorkspaceProjects": 125,
+    "largeWorkspaceVisits": 313,
+    "largeWorkspaceNotes": 6260
   },
   "pending": [
     "Physical-device camera, microphone, stylus, interruption and accessibility acceptance",
     "Store identifier registration, signing and distribution (deferred by owner)",
     "Owner backup-key custody and operational notification review",
-    "Private off-host backup vault billing restriction; scheduled copies not yet verified"
+    "Private off-host backup vault billing restriction; scheduled copies not yet verified",
+    "Installed Safari manual acceptance; native app-control service could not start"
   ],
   "priorValidation": "docs/release-record-0.2.0-rc2.json",
   "packages": {
     "SiteWalk-android-debug.apk": {
-      "bytes": 11787280,
-      "sha256": "04d82ffb3a5b92aaeb487aab93f690edc967383a3c082e7fd9de1f5294336a56"
+      "bytes": 11789328,
+      "sha256": "c26f67c52dfc7daabfac0ce0010e48389840ecfde41756d6781d621899b3c90b"
     },
     "SiteWalk-android-phone-acceptance.xml": {
-      "bytes": 754,
-      "sha256": "9c3018845180e645480a8804c26dfb6e2a6f062de66bb792c139a54cb8c7b0eb"
+      "bytes": 885,
+      "sha256": "d1db5717891842bbdb27f857900288943786c2bda96878b493d181af3559b6fd"
     },
     "SiteWalk-android-tablet-acceptance.xml": {
-      "bytes": 753,
-      "sha256": "bc240ba3fe3d80fa313c95003b61e047b6d810b8b14a86ae5da270cfefb7cb34"
+      "bytes": 886,
+      "sha256": "d509ea40ed5a6477769bf09169a6919aac8478517539ae3807e57877429fa11f"
     },
     "SiteWalk-android-unsigned.aab": {
-      "bytes": 8968582,
-      "sha256": "b2ebebeef0d986407f222f374e1aa226893a8b01e8f692d458176e94ceab782e"
+      "bytes": 8970322,
+      "sha256": "8d5151ca4642205434d9660e8ee871195f91b66f10b88be76b3c9c644efb6d96"
     },
     "SiteWalk-ios-unsigned-device-archive.tar.gz": {
-      "bytes": 9049757,
-      "sha256": "0f697dfd30ad267550ae5dc146a8c2f825f6a85a0cf142fe393f131e43a4f3f7"
+      "bytes": 9051763,
+      "sha256": "92d73c02798ebb2003702f50490fc0007fbfc5b18e074b860c20c81af61a8613"
     }
   },
-  "packageRelease": "https://github.com/ExJtac/fieldwalk-sitewalk/releases/tag/v0.2.0-rc4"
+  "packageRelease": "https://github.com/ExJtac/fieldwalk-sitewalk/releases/tag/v0.2.0-rc5",
+  "deploymentScopeNote": "Five sibling hashes matched immediately before/after final 87ab4a7 deployment. Tracking changed earlier in this task outside SiteWalk-scoped commands; no sibling content was rolled back."
 }

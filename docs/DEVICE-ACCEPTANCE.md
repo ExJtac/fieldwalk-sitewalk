@@ -2,6 +2,8 @@
 
 Automated browsers, Android emulators and iOS simulators cannot certify real cameras, microphones, styluses, low-memory behavior or OS interruptions. Record actual device model, OS, app build, tester, date and observed result for each target. Do not mark a row passed from an emulator result.
 
+On November 29, 2026, the owner confirmed that no physical devices are available yet. Those rows remain pending; simulator and automated-browser results are recorded separately in VALIDATION.md.
+
 Targets: iPhone, iPad with Apple Pencil, Android phone, Android tablet with stylus when supported; desktop Chrome/Edge/Safari and installed PWA where supported. Include portrait, landscape, largest text setting and keyboard open.
 
 | Workflow | Evidence required | Result |
