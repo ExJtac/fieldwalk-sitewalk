@@ -9,12 +9,16 @@ on:
         description: Run native simulator checks only
         type: boolean
         default: false
+      browser_only:
+        description: Run browser checks only (for test-harness changes)
+        type: boolean
+        default: false
   push:
     branches: [codex/fieldwalk-production]
 permissions:
   contents: read
 concurrency:
-  group: acceptance-${{ github.ref }}-${{ inputs.native_only && github.run_id || 'full' }}
+  group: acceptance-${{ github.ref }}-${{ (inputs.native_only || inputs.browser_only) && github.run_id || 'full' }}
   cancel-in-progress: true
 jobs:
   web:
@@ -41,6 +45,7 @@ jobs:
           name: browser-evidence
           path: ${{ runner.temp }}/sitewalk-browser/results*
   ios:
+    if: ${{ !inputs.browser_only }}
     name: ios-${{ matrix.device }}
     strategy:
       fail-fast: false

@@ -7,8 +7,10 @@ const selectTab=async(page,name)=>{await enterWalk(page);return page.locator('.s
 async function delayCapturePermission(page){
  await page.evaluate(()=>{
   window.captureTracks=[{readyState:'live',stop(){this.readyState='ended';}}];window.recorderStarts=0;
-  navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>{window.resolveCapturePermission=()=>resolve({getTracks:()=>window.captureTracks});});
-  window.MediaRecorder=class{static isTypeSupported(){return true;}constructor(){window.recorderStarts++;throw Error('A cancelled capture tried to start recording');}};
+  // Provide the complete media surface so this permission fixture does not
+  // depend on the host browser exposing real capture devices.
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:()=>new Promise(resolve=>{window.resolveCapturePermission=()=>resolve({getTracks:()=>window.captureTracks});})}});
+  Object.defineProperty(window,'MediaRecorder',{configurable:true,value:class{static isTypeSupported(){return true;}constructor(){window.recorderStarts++;throw Error('A cancelled capture tried to start recording');}}});
  });
 }
 for(const kind of ['photo','video'])test(`closing ${kind} while permission is pending releases late tracks without changing another dialog`,async({page})=>{
@@ -37,8 +39,8 @@ test('stopping audio during its permission request cancels without a recorder or
  await selectTab(page,'Media');await expect(page.locator('.media-card')).toHaveCount(0);
 });
 test('denied camera and microphone permissions leave capture retry and upload available',async({page})=>{
- await openSample(page);
- await page.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Permission denied','NotAllowedError');};});
+ await openSample(page);await delayCapturePermission(page);
+ await page.evaluate(()=>{Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{throw new DOMException('Permission denied','NotAllowedError');}}});});
  await page.getByRole('button',{name:'Audio',exact:true}).click();await expect(page.locator('#toast')).toContainText('permission was denied');await expect(page.locator('.capture-actions [data-action=audio]')).toHaveText('Audio');
  await page.getByRole('button',{name:'Photo',exact:true}).click();await page.getByRole('button',{name:'Open camera',exact:true}).click();await expect(page.locator('#camera-status')).toContainText('Camera permission was denied');await expect(page.getByRole('button',{name:'Open camera',exact:true})).toBeEnabled();
  const picker=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Upload photo',exact:true}).click();await(await picker).setFiles('tests/fixtures/site-photo.png');await expect(page.locator('.media-card')).toHaveCount(1);
