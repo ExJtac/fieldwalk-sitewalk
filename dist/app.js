@@ -97,7 +97,7 @@ async function videoCapture(w){
 async function photoCapture(w){
  if(isNative()){await put('data','pending-camera',{projectId:current().id,walkId:w.id});await addMedia(await capturePhoto(),w);await save();await put('data','pending-camera',null);return navigate('media');}
  dialog('Capture a photo','<video id="camera-preview" autoplay muted playsinline></video><p class="muted" id="camera-status" role="status">Choose live camera or upload an existing photo.</p><div class="help-actions"><button type="button" class="btn primary" id="start-camera">Open camera</button><button type="button" class="btn" id="upload-photo">Upload photo</button></div>');
- const modal=$('#modal'),preview=$('#camera-preview'),start=$('#start-camera'),status=$('#camera-status');let stream,closed=false;
+ const modal=$('#modal'),preview=$('#camera-preview'),start=$('#start-camera'),status=$('#camera-status');let stream,closed=false,savingPhoto=false;
  const inactive=()=>{if(document.hidden&&modal.open&&start.isConnected)modal.close('cancel');};
  document.addEventListener('visibilitychange',inactive);
  modal.addEventListener('close',()=>{closed=true;stream?.getTracks().forEach(track=>track.stop());document.removeEventListener('visibilitychange',inactive);},{once:true});
@@ -117,8 +117,8 @@ async function photoCapture(w){
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));
    if(closed)return;
    if(!blob)throw Error('The photo could not be captured. Try again or upload a photo.');
-   await addMedia(new File([blob],`Photo-${Date.now()}.jpg`,{type:'image/jpeg'}),w);await save();modal.close();await navigate('media');
-  }catch(error){if(!closed){const message=error.name==='NotAllowedError'?'Camera permission was denied. Enable it in browser settings or use Upload photo.':error.message;status.textContent=message;toast(message);}}
+   savingPhoto=true;await addMedia(new File([blob],`Photo-${Date.now()}.jpg`,{type:'image/jpeg'}),w);await save();if(!closed&&modal.open&&start.isConnected){modal.close();await navigate('media');}else toast(`Photo saved to ${w.name}.`);
+  }catch(error){if(!closed||savingPhoto){const message=error.name==='NotAllowedError'?'Camera permission was denied. Enable it in browser settings or use Upload photo.':error.message;if(!closed)status.textContent=message;toast(message);}}
   finally{start.disabled=false;}
  };
 }

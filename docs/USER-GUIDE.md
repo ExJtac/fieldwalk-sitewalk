@@ -20,6 +20,8 @@ In Media, review playback, add captions and download/share originals. A caption 
 
 After stopping audio, wait for Saving… to finish before switching projects or finishing the walk. The recording controls remain disabled while the original file is being stored. While microphone permission is pending, Cancel capture cancels the request. Closing a photo/video window also cancels pending capture; granting permission later will not start that cancelled session.
 
+Once a photo is being saved, closing its camera window lets that save finish in the original walk. A confirmation appears without closing another dialog or moving you away from your current work.
+
 ## Drawings and handwritten notes
 
 Upload a multi-page PDF, JPG, PNG or WebP under Drawings. Choose a sheet/page. Use the pen, highlight, rectangle, arrow or text tool; choose an ink color and use Undo to remove the last mark. Markup is kept separately from the original. Choose Scroll to move around the drawing, and Zoom for detail. Save image exports the currently marked-up sheet as PNG.

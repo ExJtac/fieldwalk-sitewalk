@@ -3,6 +3,11 @@ import {readFile} from 'node:fs/promises';
 import {PDFDocument} from 'pdf-lib';
 async function enterWalk(page){await expect(page.locator('main h1')).toBeVisible();if(await page.locator('#project-query').isVisible()){await page.getByRole('button',{name:'Open project',exact:true}).first().click();await page.getByRole('button',{name:'Open walk',exact:true}).first().click();}await expect(page.locator('.section-tabs')).toBeVisible();}
 async function openSample(page){await page.goto('./');await enterWalk(page);}
+test('offline session checks do not attempt a remote request',async({page})=>{
+ await openSample(page);
+ const result=await page.evaluate(async()=>{const cloud=await import('./cloud.js');let calls=0;Object.defineProperty(navigator,'onLine',{configurable:true,value:false});window.fetch=async()=>{calls++;throw Error('Unexpected offline request');};return {session:await cloud.cloudSession(),calls};});
+ expect(result).toEqual({session:null,calls:0});await expect(page.locator('.section-tabs')).toBeVisible();
+});
 const selectTab=async(page,name)=>{await enterWalk(page);return page.locator('.section-tabs').getByRole('button',{name:name==='Media'?/^Media/:name,exact:true}).click();};
 async function delayCapturePermission(page){
  await page.evaluate(()=>{
@@ -63,6 +68,14 @@ test('recording recovery after a failed metadata save does not duplicate saved m
  await selectTab(page,'Media');await expect(page.locator('.media-card')).toHaveCount(1);await expect.poll(()=>page.locator('audio').evaluate(a=>a.readyState)).toBeGreaterThan(0);
  expect(await page.evaluate(async()=>{const {incompleteCaptures}=await import('./capture.js');return (await incompleteCaptures()).length;})).toBe(0);
 });
+test('closing a photo while its save is pending keeps the photo without closing a later dialog',async({page,browserName})=>{
+ test.skip(browserName!=='chromium','Synthetic camera capture is configured for Chromium.');
+ await openSample(page);await page.getByRole('button',{name:'Photo',exact:true}).click();await page.getByRole('button',{name:'Open camera',exact:true}).click();await expect.poll(()=>page.locator('#camera-preview').evaluate(v=>v.videoWidth)).toBeGreaterThan(0);
+ await page.evaluate(()=>{const original=Blob.prototype.arrayBuffer;Blob.prototype.arrayBuffer=function(){if(this.type==='image/jpeg'){Blob.prototype.arrayBuffer=original;return new Promise((resolve,reject)=>{window.releasePhotoSave=()=>original.call(this).then(resolve,reject);});}return original.call(this);};});
+ await page.getByRole('button',{name:'Take photo',exact:true}).click();await expect.poll(()=>page.evaluate(()=>!!window.releasePhotoSave)).toBeTruthy();await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();await page.getByRole('button',{name:'Edit',exact:true}).click();await page.evaluate(()=>window.releasePhotoSave());
+ await expect.poll(()=>page.evaluate(async()=>{const {get}=await import('./storage.js');const state=await get('data','state');return state.projects.flatMap(p=>p.walks.flatMap(w=>w.media)).length;})).toBe(1);
+ await expect(page.getByRole('dialog',{name:'Edit site walk',exact:true})).toBeVisible();await page.getByRole('dialog').getByRole('button',{name:'Cancel',exact:true}).click();await selectTab(page,'Media');await expect(page.locator('.media-card')).toHaveCount(1);await expect.poll(()=>page.locator('.media-card img').evaluate(i=>i.naturalWidth)).toBeGreaterThan(0);
+});
 async function draw(page,selector){const el=page.locator(selector);await el.scrollIntoViewIfNeeded();const r=await el.boundingBox();await page.mouse.move(r.x+r.width*.2,r.y+r.height*.2);await page.mouse.down();await page.mouse.move(r.x+r.width*.5,r.y+r.height*.3,{steps:10});await page.mouse.up();}
 test('complete field record, PDF sheets, backup, restore and offline persistence',async({page,context})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await openSample(page);await expect(page.getByRole('heading',{name:'Initial site walkthrough',exact:true})).toBeVisible();
@@ -78,7 +91,7 @@ test('complete field record, PDF sheets, backup, restore and offline persistence
  await selectTab(page,'Report');const reportDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF',exact:true}).click();const report=await reportDownload;await report.saveAs(test.info().outputPath("walk-report.pdf"));const pdf=await PDFDocument.load(await readFile(await report.path()));expect(pdf.getPageCount()).toBeGreaterThan(1);
  const backupDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Export',exact:true}).click();const backup=await backupDownload;const backupPath=await backup.path(),data=JSON.parse(await readFile(backupPath,'utf8'));expect(data.files).toBeTruthy();expect(data.state.projects[0].walks[0].issues[0].title).toBe('Resolve duct conflict');
  await page.reload();await selectTab(page,'Notebook');await expect(page.getByLabel('Typed field notes',{exact:true})).toHaveValue('Check conduit clearance before close-up.');
- await page.evaluate(async()=>{await navigator.serviceWorker.ready;});await page.reload();await context.setOffline(true);await page.reload();await enterWalk(page);await expect(page.getByRole('heading',{name:'Initial site walkthrough',exact:true})).toBeVisible();await selectTab(page,'Drawings');await expect(page.locator('#pdf-page option')).toHaveCount(2);await context.setOffline(false);
+ await page.evaluate(async()=>{await navigator.serviceWorker.ready;});const sessionReady=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/api/session'));await page.reload();await sessionReady;await context.setOffline(true);await page.reload();await enterWalk(page);await expect(page.getByRole('heading',{name:'Initial site walkthrough',exact:true})).toBeVisible();await selectTab(page,'Drawings');await expect(page.locator('#pdf-page option')).toHaveCount(2);await context.setOffline(false);
  if(await page.getByRole('button',{name:'Menu',exact:true}).isVisible())await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Help & device storage',exact:true}).click();const restoreChooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Restore backup',exact:true}).click();await(await restoreChooser).setFiles(backupPath);await expect(page.locator('.project-switch')).toContainText('(restored)');await expect(page.locator('#sheet-status')).toContainText('Sheet');await selectTab(page,'Findings');await expect(page.getByRole('heading',{name:'Resolve duct conflict'})).toBeVisible();
  expect(errors).toEqual([]);await selectTab(page,'Overview');await page.screenshot({path:test.info().outputPath("overview.png"),fullPage:true});
 });
