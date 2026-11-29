@@ -9,6 +9,46 @@ async function createProject(page,name='Westside Renovation'){
 }
 async function startWalk(page,name){await page.locator('.heading-actions').getByRole('button',{name:'Start site walk',exact:true}).click();await page.getByLabel('Walk name',{exact:true}).fill(name);await page.getByRole('dialog').getByRole('button',{name:'Start walk',exact:true}).click();await expect(page.getByRole('heading',{name,exact:true})).toBeVisible();}
 async function backToProject(page){await page.locator('.breadcrumb [data-view=project]').click();}
+async function navigationWorkspace(page){
+ await page.goto('./');await expect(page.getByRole('heading',{name:'Projects',exact:true})).toBeVisible();
+ await page.evaluate(async()=>{
+  const storage=await import('./storage.js'),state=await storage.get('data','state');
+  const walks=Array.from({length:25},(_,i)=>({id:crypto.randomUUID(),name:`Visit ${String(i+1).padStart(2,'0')}`,date:new Date(Date.UTC(2026,0,i+1)).toISOString(),status:i%2?'complete':'active',archived:i===24,notes:[],drawings:[],media:[],issues:[],checklists:[]}));
+  const project={id:crypto.randomUUID(),name:'North Campus',location:'Austin',walks,selectedWalk:walks[0].id};
+  state.projects=[project,{id:crypto.randomUUID(),name:'Archived Campus',location:'Dallas',archived:true,walks:[]}];state.selected=project.id;await storage.put('data','state',state);
+ });await page.reload();await expect(page.getByRole('heading',{name:'Projects',exact:true})).toBeVisible();
+}
+test('clearing searches preserves status filters and keeps resume guidance in sync',async({page})=>{
+ await navigationWorkspace(page);await expect(page.getByRole('region',{name:'Continue your work'})).toBeVisible();
+ await page.getByRole('button',{name:'Archived',exact:true}).click();await page.getByLabel('Search projects',{exact:true}).fill('missing');await page.getByRole('button',{name:'Clear search',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Archived',exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.project-card h2')).toHaveText('Archived Campus');await expect(page.getByLabel('Search projects',{exact:true})).toBeFocused();
+ await page.getByRole('button',{name:'Active',exact:true}).click();await page.getByLabel('Search projects',{exact:true}).fill('North');await expect(page.getByRole('region',{name:'Continue your work'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Clear project search',exact:true}).click();await expect(page.getByRole('region',{name:'Continue your work'})).toBeVisible();
+ await page.getByRole('button',{name:'Open project',exact:true}).click();await page.getByRole('button',{name:'Completed',exact:true}).click();await page.getByLabel('Search site walks',{exact:true}).fill('missing');await page.getByRole('button',{name:'Clear search',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Completed',exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.project-walk-row')).toHaveCount(12);await expect(page.getByLabel('Search site walks',{exact:true})).toBeFocused();
+ await page.getByLabel('Search site walks',{exact:true}).fill('24');await page.getByRole('button',{name:'Clear walk search',exact:true}).click();await expect(page.locator('.project-walk-row')).toHaveCount(12);
+});
+test('walk sorting covers all visits and stays selected when returning from a walk',async({page})=>{
+ await navigationWorkspace(page);await page.getByRole('button',{name:'Open project',exact:true}).click();await expect(page.locator('.project-walk-row h3').first()).toHaveText('Visit 24');
+ await page.getByLabel('Sort site walks',{exact:true}).selectOption('oldest');await expect(page.locator('.project-walk-row h3').first()).toHaveText('Visit 01');
+ await page.getByRole('button',{name:'Next walks',exact:true}).click();await expect(page.locator('.project-walk-row h3').first()).toHaveText('Visit 21');
+ await page.getByLabel('Sort site walks',{exact:true}).selectOption('name');await expect(page.locator('.project-walk-row h3').first()).toHaveText('Visit 01');await expect(page.locator('#workspace-result-count')).toContainText('Showing 1–20');
+ await page.getByLabel('Search site walks',{exact:true}).fill('Visit 02');await page.getByRole('button',{name:'Open walk',exact:true}).click();await backToProject(page);await expect(page.getByLabel('Sort site walks',{exact:true})).toHaveValue('name');await expect(page.getByLabel('Search site walks',{exact:true})).toHaveValue('Visit 02');
+ const originalViewport=page.viewportSize();
+ for(const viewport of [{width:320,height:740},{width:768,height:1024},{width:1024,height:768}]){
+  await page.setViewportSize(viewport);await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  const clear=page.getByRole('button',{name:'Clear walk search',exact:true});await clear.scrollIntoViewIfNeeded();const box=await clear.boundingBox();expect(box.height).toBeGreaterThanOrEqual(44);expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(viewport.width+1);
+ }
+ await page.setViewportSize(originalViewport);
+ await page.screenshot({path:test.info().outputPath('visit-controls.png'),fullPage:true});
+});
+test('recent walk navigation keeps the current visit reachable without listing the entire project',async({page})=>{
+ await navigationWorkspace(page);await page.getByRole('button',{name:'Continue walk',exact:true}).click();
+ if(await page.getByRole('button',{name:'Menu',exact:true}).isVisible())await page.getByRole('button',{name:'Menu',exact:true}).click();
+ const recent=page.getByRole('navigation',{name:'Recent site walks',exact:true});await expect(recent.locator('[data-walk]')).toHaveCount(6);await expect(recent.locator('[aria-current="page"]')).toContainText('Visit 01');await expect(recent).not.toContainText('Visit 25');
+ const axe=await new AxeBuilder({page}).include('#workspace-navigation').withRules(['color-contrast']).analyze();expect(axe.violations).toEqual([]);
+ const all=page.getByRole('button',{name:'All site walks (24)',exact:true});await all.scrollIntoViewIfNeeded();expect((await all.boundingBox()).height).toBeGreaterThanOrEqual(44);await all.click();await expect(page.getByRole('heading',{name:'North Campus',exact:true})).toBeVisible();await expect(page.locator('#workspace-result-count')).toContainText('24 walks');
+});
 test('unsaved notes survive navigation and can retry after storage pressure clears',async({page})=>{
  await page.goto('./');await createProject(page,'Recovery project');await startWalk(page,'Recovery visit');await page.getByRole('button',{name:'Add note',exact:true}).click();await expect(page.getByLabel('Typed field notes',{exact:true})).toBeVisible();
  await page.evaluate(()=>{window.failSaves=true;const original=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(window.failSaves&&this.name==='data'&&key==='state')throw new DOMException('Synthetic full storage','QuotaExceededError');return original.call(this,value,key);};});
