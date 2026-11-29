@@ -32,7 +32,9 @@ public class FieldwalkWorkflowTest {
    eval(scenario,"window.__fieldwalkTest='recording'; (async()=>{const app=await import(new URL('./app.js',document.baseURI).href);await app.action('audio');await new Promise(r=>setTimeout(r,3500));await app.action('audio');const {get}=await import(new URL('./storage.js',document.baseURI).href);let media=[];for(let attempt=0;attempt<150;attempt++){const s=await get('data','state'),p=s.projects.find(p=>p.id===s.selected),w=p.walks.find(w=>w.id===p.selectedWalk);media=w.media.filter(m=>m.type==='audio');if(media.length)break;await new Promise(r=>setTimeout(r,100));}if(!media.length)throw Error('No native audio saved');const blob=await get('files',media.at(-1).fileId);if(blob.size<100)throw Error('Native audio empty');await app.navigate('media');window.__fieldwalkTest='native-recording-passed';})().catch(e=>window.__fieldwalkTest='ERROR: '+e.message);");
    until(scenario,"window.__fieldwalkTest","native-recording-passed");
    until(scenario,"(document.querySelector('audio')?.readyState||0)>0","true");
-   eval(scenario,"(async()=>{const app=await import(new URL('./app.js',document.baseURI).href);await app.action('audio');})()");
+   until(scenario,"document.querySelector('.capture-actions [data-action=audio]')?.textContent.trim()","Audio");
+   eval(scenario,"window.__backgroundReady='starting';(async()=>{const app=await import(new URL('./app.js',document.baseURI).href);await app.action('audio');window.__backgroundReady='recording';})().catch(e=>window.__backgroundReady='ERROR: '+e.message)");
+   until(scenario,"window.__backgroundReady","recording");
    Thread.sleep(2500);
    scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED);
    Thread.sleep(1500);

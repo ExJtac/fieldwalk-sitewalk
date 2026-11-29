@@ -2,6 +2,22 @@
 
 Date: November 27–28, 2026 (America/Denver / UTC). Status: release candidate; physical-device and store-signing acceptance remains open. The live demo is https://cas-tx.com/Sitewalk/.
 
+## Workflow polish — November 28, 2026
+
+Application source: `9839dcfd7a8c88b81997903314fabf2ed44b86ee`. Projects now resume the selected active visit directly. New visits can reuse drawing originals with independent markup; finishing a walk reviews outstanding findings/checklists and opens the report without silently resolving unfinished work. Activity links select the exact record. Mobile navigation has complete visible tabs, accessible drawer dismissal/focus handling, larger touch controls, long-name handling and clearer recording-save feedback. X/Cancel/Escape and failed-save recovery are regression-tested.
+
+- Core/API tests: 22 passed.
+- Final CI browser suite: 51 passed, zero failures/flaky tests, four intentional synthetic-media WebKit skips in [run 46232898047](https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46232898047). Profiles: desktop Chromium, phone Chromium/WebKit and tablet Chromium/WebKit. Responsive checks cover 320px phones, landscape phones and portrait/landscape tablets.
+- Local Chromium suite: 33 passed. Local macOS 14 WebKit crashed at browser startup (bus error), before tests; current CI WebKit supplied the passing phone/tablet evidence. A final targeted recording/layout pass also passed three checks.
+- Android API 36 native instrumentation: phone 3/3 passed (34.627 seconds); tablet 3/3 passed (33.567 seconds, 1600×2560 at density 320). Coverage includes project creation, cancel, resume, completion/reopen, native original persistence, audio/playback, background stop/save and activity recreation. Native tests now await durable save and capture readiness, avoiding fixed-delay races. Debug APK and unsigned AAB built successfully; final bundled app assets match the application source. Display overrides were reset afterward.
+- Final iPhone and iPad simulator acceptance passed native notes/original storage, drawing canvas, PDF generation, HTTPS account/backup/restore and project/visit workflows in run 46232898047. The iPhone job passed on rerun after the first hosted simulator timed out at launch before application checks; no application change was needed.
+- Unsigned iOS device Release archive: [run 46232898549](https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46232898549) passed. Archive checksum, source stamp, bundle identifier, absent app code signature and final web assets were verified.
+- CAS-TX now serves `9839dcf`, after an encrypted pre-update backup. HTTPS health and deployed app/projects/workflow/CSS/service-worker bytes match source. All five sibling route hashes remain unchanged. Data and service configuration were preserved. Final deployed desktop and Pixel 7 browser profiles: 22/22 passed, including capture/playback, PDF/markup, typed/ink notes, portable backup/additive restore, offline recovery and authenticated remote backup/conflict. Synthetic test accounts were deleted by the successful tests.
+
+Packages are published as [GitHub prerelease v0.2.0-rc4](https://github.com/ExJtac/fieldwalk-sitewalk/releases/tag/v0.2.0-rc4), with checksums in the release assets and `docs/release-record.json`. Physical-device and signing/store gates below remain open. The private backup-vault billing restriction is documented in OPERATIONS.md; server-local encrypted backups are active.
+
+Close all SiteWalk tabs and reopen to activate the updated offline cache. Do not clear site data. Existing backups remain compatible.
+
 ## Project-management update — November 27, 2026
 
 Application source: `b72b87aa237317fa85f523f4d001cd7e9a8dd31c`. Projects is now the home screen, with project search/sorting, separate project details, independent walk creation, walk status filters and reversible project/walk archives. Dialog close controls no longer submit required forms. Empty projects and archived records survive backup/restore. Save failures preserve a retryable dialog and do not create duplicate walks.
@@ -46,7 +62,7 @@ Unsigned Xcode 26.3 simulator compilation and native workflow acceptance passed 
 
 ## Evidence locations
 
-The private repository is https://github.com/ExJtac/fieldwalk-sitewalk. Browser and simulator workflows retain reports/screenshots as Actions artifacts. On the build Mac, `.data/evidence/` contains route hashes, native capture/backup/share results, screenshots and off-host restore evidence. Operator keys are stored separately under `.data/operator/` with owner-only permissions; neither directory is committed. Android Gradle XML/results are under `android/app/build/outputs/androidTest-results/` and build logs are preserved in `/tmp/fieldwalk-*.log`.
+The source repository is public and MIT licensed: https://github.com/ExJtac/fieldwalk-sitewalk. Operational backups and operator credentials remain private; see OPERATIONS.md for the current off-host backup limitation. Browser and simulator workflows retain reports/screenshots as Actions artifacts. On the build Mac, `.data/evidence/` contains route hashes, native capture/backup/share results, screenshots and off-host restore evidence. Operator keys are stored separately under `.data/operator/` with owner-only permissions; neither directory is committed. Android Gradle XML/results are under `android/app/build/outputs/androidTest-results/` and build logs are preserved in `/tmp/fieldwalk-*.log`.
 
 ## Remaining release gates
 

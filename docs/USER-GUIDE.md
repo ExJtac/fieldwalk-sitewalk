@@ -8,7 +8,7 @@ The app opens on Projects. Use New project to enter the job name and site locati
 
 Search projects by name or location, sort by latest walk or project name, and open a project to see its visits. Inside a project, search walk titles and filter All walks, In progress, Completed or Archived. Open walk takes you to that visit's drawings, notebook, media, findings, checklists and report. Use Continue walk on Projects to resume an unfinished visit; project cards also offer Resume walk. Archived projects and walks never appear in those shortcuts. Use the Projects or project-name breadcrumb to move back up a level. Clear search or Show all walks resets an empty filtered view.
 
-Edit project changes the job name and location. Edit inside a walk changes only its title. Finish walk marks a visit complete; Reopen walk allows follow-up work. Each walk keeps its own records. Stop an audio recording before switching walks or projects.
+Edit project changes the job name and location. Edit inside a walk changes only its title. Finish walk opens a review before marking a visit complete; Reopen walk allows follow-up work. Each walk keeps its own records. Stop an audio recording before switching walks or projects.
 
 Archive project removes the job from the active list while preserving all its records and originals. Find it under Archived, open it and choose Restore project. Individual walks can also be archived and restored from their project's Archived filter. Archives remain in local and remote backups.
 
