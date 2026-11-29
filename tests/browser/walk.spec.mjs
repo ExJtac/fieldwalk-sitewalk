@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {PDFDocument} from 'pdf-lib';
-async function enterWalk(page){if(await page.locator('#project-query').isVisible()){await page.getByRole('button',{name:'Open project',exact:true}).first().click();await page.getByRole('button',{name:'Open walk',exact:true}).first().click();}}
+async function enterWalk(page){await expect(page.locator('main h1')).toBeVisible();if(await page.locator('#project-query').isVisible()){await page.getByRole('button',{name:'Open project',exact:true}).first().click();await page.getByRole('button',{name:'Open walk',exact:true}).first().click();}await expect(page.locator('.section-tabs')).toBeVisible();}
 async function openSample(page){await page.goto('./');await enterWalk(page);}
 const selectTab=async(page,name)=>{await enterWalk(page);return page.locator('.section-tabs').getByRole('button',{name:name==='Media'?/^Media/:name,exact:true}).click();};
 async function delayCapturePermission(page){
