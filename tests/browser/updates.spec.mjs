@@ -51,7 +51,7 @@ test('updating one tab retains notes, ink and originals while another tab keeps 
  await expect(other.getByRole('dialog').locator('input').first()).toHaveValue('Draft remains open');expect(await other.evaluate(()=>window.documentToken)).toBe('original');
  // Suspending the worker must not erase old-tab ownership.
  if(browserName==='chromium'){const cdp=await context.newCDPSession(page);await cdp.send('ServiceWorker.enable');await cdp.send('ServiceWorker.stopAllWorkers');await cdp.detach();}
- expect(await probe(other)).toBe('a');expect(await probe(page)).toBe('b');expect(await originals(page)).toEqual(before);
+ expect(await probe(other)).toBe('a');expect(await probe(page)).toBe('b');expect(await other.evaluate(async()=> (await import('./update-probe.mjs?fresh=1')).default)).toBe('a');expect(await originals(page)).toEqual(before);
  const strokes=await page.evaluate(async()=>{const {get}=await import('./storage.js');return (await get('data','state')).projects[0].walks[0].notes[0].strokes;});expect(strokes).toHaveLength(1);
  await context.setOffline(true);await page.reload();await expect(page.getByRole('heading',{name:'Projects',exact:true})).toBeVisible();expect(await originals(page)).toEqual(before);await context.setOffline(false);
 });

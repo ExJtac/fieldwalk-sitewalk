@@ -59,7 +59,8 @@ self.addEventListener('fetch', event => {
    await pin(event.resultingClientId, CACHE);
   }
   const cache = await caches.open(version);
-  const cached = await cache.match(request);
+  // Query strings must not pull new HTML/modules into a pinned older page.
+  const cached = await cache.match(request, {ignoreSearch: true});
   if (cached) return cached;
   try { return await fetch(request); }
   catch { return navigation ? (await cache.match(new URL('index.html', self.registration.scope))) || Response.error() : Response.error(); }
