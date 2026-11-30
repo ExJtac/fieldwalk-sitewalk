@@ -52,6 +52,16 @@ Archive hides an item while retaining it and its original. Help & device storage
 
 If another tab saves newer work, the older tab refuses to overwrite it. Export that tab if it contains unsaved edits, reload, and restore its backup as additional projects if needed.
 
+## Updating without closing your other tabs
+
+When an update is ready, choose **Update this tab**. Only that tab reloads; the other tabs keep their current app version and any unfinished work. The updated tab returns to the project, visit and section you were using. **Later** dismisses the notice. Under **Help & device storage**, choose **Check for updates** to check again.
+
+Stop and save recordings, finish imports, and finish or cancel open forms before updating. A failed save blocks the update: use Retry save or download a backup before leaving the tab. Updating never clears your workspace or original files. Normal multi-tab save-conflict protection still applies; finish editing in one tab before continuing in another.
+
+For an older cached version that has no update button, open [the update page](https://cas-tx.com/Sitewalk/update.html) in a separate tab, then choose **Load latest SiteWalk here**. Leave any unfinished work in its original tab until you save or export it. You do not need to close every tab or clear browser data.
+
+Native iPhone/iPad and Android packages update through installation of a newer app package, not this web update control. Continue keeping independent workspace backups.
+
 ## Optional private remote backup
 
 An installation-owner invitation is required to create a backup account. There is no shared demo login. Use a unique password of at least 12 characters. Remote backup → Back up now stores a private server copy; automatic backup can run after saves. This is backup and restore, not live multi-device collaboration.

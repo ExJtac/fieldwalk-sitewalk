@@ -27,6 +27,7 @@ Open http://localhost:4175. Node 22.16+ is required. For optional private remote
 - General, MEP and punch-walk checklist templates plus custom checklists.
 - Printable and downloadable PDF reports with notebook sketches, marked-up sheets, photo previews, findings/checklists and media registers.
 - Local IndexedDB persistence, stale-tab conflict protection, a PWA offline cache, portable complete JSON backup and validated additive restore.
+- In-app web updates reload only the chosen tab, preserve its selected project/visit/section, and wait for recordings, imports and saves. Other open tabs keep their own cached app version; an update page also supports older cached releases.
 - Native filesystem recovery copies and native export/share sheets.
 - Optional authenticated remote backups with private per-user originals, CSRF checks, session expiration, password changes, account deletion, upload signatures, quota enforcement and optimistic concurrency.
 - Encrypted operator backup/restore and isolated deployment paths.
