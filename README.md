@@ -4,7 +4,7 @@ Standalone solo site-walk application for desktop browsers, phones and tablets, 
 
 **Release status: deployed release candidate; physical-device and store-signing gates remain open.** See [production acceptance](docs/RELEASE-ACCEPTANCE.md) and [operations](docs/OPERATIONS.md). A working demo, passing automated tests or a generated app package alone does not mean every release gate has passed.
 
-Test packages and checksums: [SiteWalk 0.2.0-rc6](https://github.com/ExJtac/fieldwalk-sitewalk/releases/tag/v0.2.0-rc6). The Android APK is debug signed; the Android release bundle and iOS device archive are unsigned.
+Test packages and checksums: [SiteWalk 0.2.0-rc7](https://github.com/ExJtac/fieldwalk-sitewalk/releases/tag/v0.2.0-rc7). The Android APK is debug signed; the Android release bundle and iOS device archive are unsigned.
 
 ## Run
 

@@ -1,27 +1,26 @@
 {
   "name": "SiteWalk",
   "publisher": "CAS Solutions",
-  "release": "0.2.0-rc6",
+  "release": "0.2.0-rc7",
   "status": "unsigned release candidate",
   "applicationId": "com.castx.sitewalk",
-  "applicationCommit": "2a8d7df8bd96fe6402f1a0439b0d10dc9fd66855",
+  "applicationCommit": "c198372a7b1d47fa94708baf0319ce5b35b7c6f1",
   "demo": "https://cas-tx.com/Sitewalk/",
   "changes": [
-    "Clear project and walk searches without resetting the selected status filter",
-    "Keep touch-sized search clearing available beside nonempty search fields",
-    "Update resume guidance while searching without replacing the focused input",
-    "Sort all visits by newest, oldest or natural walk name before pagination",
-    "Keep the selected visit and five recent visits reachable with an All site walks shortcut",
-    "Improve sidebar count contrast and new-visit touch targets",
-    "Remove notification opacity fading to preserve contrast through dismissal"
+    "Update one browser tab while preserving other tabs and their loaded application assets",
+    "Block refresh while recordings, imports, pen strokes, open forms or unsaved changes need attention",
+    "Return to the selected project, visit, section and note/drawing after updating",
+    "Offer Check for updates and Later controls with touch-sized accessible buttons",
+    "Provide a separate update page for legacy cached tabs without closing unfinished dialogs",
+    "Persist per-client cache ownership across worker restarts and preserve it for query-string URLs"
   ],
-  "browserAcceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46291034529",
-  "nativeAcceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46291034529",
-  "unsignedIosArchiveRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46291049651",
+  "browserAcceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46332950412",
+  "nativeAcceptanceRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46332950412",
+  "unsignedIosArchiveRun": "https://github.com/ExJtac/fieldwalk-sitewalk/actions/runs/46332999396",
   "verified": {
     "coreTests": 22,
-    "ciBrowserPassed": 117,
-    "ciBrowserIntentionallySkipped": 8,
+    "ciBrowserPassed": 145,
+    "ciBrowserIntentionallySkipped": 10,
     "deployedBrowserPassed": 50,
     "androidInstrumentationPassed": 4,
     "iphoneSimulator": true,
@@ -29,7 +28,7 @@
     "nativeHttpsBackupRestore": true,
     "unsignedIosDeviceReleaseBuild": true,
     "exactDeployedAssets": true,
-    "siblingRoutesUnchanged": false,
+    "siblingRoutesUnchanged": true,
     "androidPhoneInstrumentationPassed": 4,
     "androidTabletInstrumentationPassed": 4,
     "ciBrowserFailures": 0,
@@ -38,7 +37,11 @@
     "largeWorkspaceProjects": 125,
     "largeWorkspaceVisits": 313,
     "largeWorkspaceNotes": 6260,
-    "localTargetedBrowserPassed": 12
+    "localTargetedBrowserPassed": 21,
+    "finalDesktopUpdatePassed": 6,
+    "bundledAssetsComparedPerPlatform": 227,
+    "deployedAssetsCompared": 15,
+    "legacyBrowserTabPreserved": true
   },
   "pending": [
     "Physical-device camera, microphone, stylus, interruption and accessibility acceptance",
@@ -50,26 +53,26 @@
   "priorValidation": "docs/release-record-0.2.0-rc2.json",
   "packages": {
     "SiteWalk-android-debug.apk": {
-      "bytes": 11790168,
-      "sha256": "ae55925b822dfc9d7fa4ab294cfdc46b2e0ee69f5a1f0e9933dd73fb1d9f9983"
+      "bytes": 11795815,
+      "sha256": "22302021eb29b94da56a6843f054d9af6c2426bf7e8c3b36416beae8f4df7dc6"
     },
     "SiteWalk-android-phone-acceptance.xml": {
-      "bytes": 885,
-      "sha256": "544f3ba184e02987bdfd05531570518dec3aa6d25430321eea2ba7a77d90cfd4"
+      "bytes": 883,
+      "sha256": "9b63fff8c621521f54d5114f49230ae1035dc54a434c71c61745f51b986e6fbf"
     },
     "SiteWalk-android-tablet-acceptance.xml": {
-      "bytes": 884,
-      "sha256": "f77d9c9589fafe4cbcec01efa727f2f0aa840f221774feedb6493659e99065b6"
+      "bytes": 882,
+      "sha256": "770c9226e9e0ea2e89906630ac277e19d7654befa275e3327998875e8193b50d"
     },
     "SiteWalk-android-unsigned.aab": {
-      "bytes": 8970994,
-      "sha256": "68285aa625512d6dc5cdd6acc5a5af3363b291fe6331e4336268d4cf8d1596e6"
+      "bytes": 8976382,
+      "sha256": "7d44cbe2c9faa28992f03ae4d1b499bd9a2fcc1fb845d5b5ca031383c82e2d74"
     },
     "SiteWalk-ios-unsigned-device-archive.tar.gz": {
-      "bytes": 9052550,
-      "sha256": "e0cf95f2a130d2857f113606ccc35ce86fb49508b0ad2f4426391217765abff6"
+      "bytes": 9056904,
+      "sha256": "5a1ba30811b6f99eb49eea96e12d8ab79d4a629b77657500e2edee40b99e4cb4"
     }
   },
-  "packageRelease": "https://github.com/ExJtac/fieldwalk-sitewalk/releases/tag/v0.2.0-rc6",
-  "deploymentScopeNote": "Four of five sibling hashes matched across the test/build/deployment window; CAS-TX home changed outside SiteWalk-scoped commands. All five remained HTTP 200. No sibling content, Caddy configuration or sibling service was modified or rolled back."
+  "packageRelease": "https://github.com/ExJtac/fieldwalk-sitewalk/releases/tag/v0.2.0-rc7",
+  "deploymentScopeNote": "All five sibling routes returned HTTP 200 with unchanged body hashes across the scoped deployment. No sibling files, Caddy configuration, live data or sibling services were changed."
 }
